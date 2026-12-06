@@ -189,7 +189,7 @@ flowchart LR
 | **Azure Monitor Workbooks** | Custom dashboards | Rich interactive visualisations |
 | **Service Health** | Azure platform incidents | Affects your subscriptions/regions |
 | **Activity Log** | Azure management operations | Audit trail (90-day retention, extend with LA) |
-| **Change Analysis** | Infrastructure config changes | "What changed before the incident?" |
+| **Change Analysis** (in Azure Resource Graph) | Resource configuration changes (14 days, no onboarding, no extra cost) | "What changed before the incident?" The classic Azure Monitor version is retiring |
 | **Azure Advisor** | Recommendations | Cost, security, reliability, performance, ops |
 
 ---
@@ -225,17 +225,26 @@ graph LR
 
 ### CAF Lifecycle
 
+The current CAF has two parts. The **foundation** is what every organisation needs in Azure: Strategy, Planning, Architecture (Ready), Governance, Security and Management. **Adoption scenarios** build on that foundation and replace the old Adopt methodology (Migrate and Innovate): Migration, Modernization, Cloud-native, AI, Agents, Unified data platform, Azure VMware Solution and Sovereignty.
+
 ```mermaid
 flowchart LR
     STR["🎯 Strategy\n—————\nBusiness motivations\nBusiness outcomes\nJustification / ROI"]
-    PLAN["📋 Plan\n—————\nDigital estate\nOrg readiness\nCloud adoption plan"]
-    READY["🏗️ Ready\n—————\nAzure Landing Zones\nEnvironment setup\nGovernance baseline"]
-    ADOPT["🚀 Adopt\n—————\nMigrate (lift & shift)\nInnovate (cloud-native)"]
-    GOV["🔒 Govern\n—————\nCost management\nSecurity baseline\nResource consistency"]
-    MANAGE["📊 Manage\n—————\nOperations baseline\nBusiness alignment\nAdvanced operations"]
+    PLAN["📋 Planning\n—————\nDigital estate\nSkills and org readiness\nAdoption plan"]
+    READY["🏗️ Architecture (Ready)\n—————\nAzure landing zone"]
+    GOV["🔒 Governance\n—————\nRisks, policies,\nenforcement, compliance"]
+    SEC["🛡️ Security\n—————\nSecure the Azure estate"]
+    MANAGE["📊 Management\n—————\nReady, Administer,\nMonitor, Protect (RAMP)"]
+    SCEN["🚀 Adoption scenarios\n—————\nMigration, Modernization,\nCloud-native, AI, Agents,\nData, AVS, Sovereignty"]
 
-    STR --> PLAN --> READY --> ADOPT --> GOV --> MANAGE
-    MANAGE -.->|"Continuous\nimprovement"| STR
+    STR --> PLAN --> READY
+    PLAN --> GOV
+    PLAN --> SEC
+    PLAN --> MANAGE
+    READY --> SCEN
+    GOV -.-> SCEN
+    SEC -.-> SCEN
+    MANAGE -.-> SCEN
 ```
 
 ### Stage Details
@@ -245,43 +254,36 @@ flowchart LR
 - 📊 Define measurable business outcomes (KPIs)
 - 💶 Build financial justification (cloud economics, TCO analysis)
 
-**Plan:**
-- 🏘️ **Digital estate** assessment — discover, rationalise (apply the 5/6 Rs) all workloads
-- 👥 **Organisational readiness** — skills gaps, team structure, RACI
+**Planning:**
+- 🏘️ **Digital estate** assessment — discover and rationalise every workload (retire, retain, replace or migrate)
+- 👥 **Organisational readiness** — skills gaps, team structure, cloud operating model
 - 📅 Create a detailed cloud adoption plan with timelines
 
-**Ready (Landing Zones):**
-- 🏗️ An **Azure Landing Zone** is a pre-configured, governed Azure environment
-- Components of a Landing Zone:
+**Architecture / Ready (Azure landing zones):**
+- 🏗️ An **Azure landing zone** is a pre-configured, governed Azure environment, built from code (Bicep or Terraform) rather than by hand in the portal
+- It has two layers:
 
-| Component | Examples |
-|-----------|---------|
-| Management Group hierarchy | Enterprise-Scale MG structure |
-| Azure Policy baseline | Tagging, region restrictions, security |
-| RBAC model | Platform team vs application team roles |
-| Network topology | Hub-spoke, ExpressRoute, DNS |
-| Management baseline | Log Analytics workspace, Defender for Cloud |
-| Identity baseline | Entra ID, AD DS, Hybrid identity |
+| Layer | What It Contains |
+|-------|------------------|
+| **Platform landing zone** (usually one per Entra tenant) | The **management group hierarchy** and policy baseline, plus centralised resources: connectivity (hub network, firewall, DNS, hybrid links), identity, management (Log Analytics) and security tooling. It also hands out workload subscriptions (**subscription vending**) |
+| **Workload (application) landing zones** | One per workload, holding its dev, test and production subscriptions. Placed under the **Corp** (internal only), **Online** (internet-facing) or **Local** management group, so they inherit the matching policies |
 
-**Landing Zone Accelerators:**
+**Reference management group hierarchy:** intermediate root → **Platform** (Security, Management, Identity, Connectivity), **Landing zones** (Corp, Online, Local), **Sandbox** and **Decommissioned**. Microsoft provides platform landing zone accelerators that deploy this hierarchy and its policies.
 
-| Pattern | For |
-|---------|-----|
-| **Enterprise-Scale** | Large organisations, complex requirements, many subscriptions |
-| **Start Small and Expand** | Smaller organisations, simpler needs, refine over time |
+**Adoption scenarios (formerly Adopt):**
+- **Migration:** move existing workloads to Azure, see [04 — Evaluating a Migration with the CAF](/az-305-study-notes/04-infrastructure-solutions/#-evaluating-a-migration-with-the-cloud-adoption-framework)
+- **Modernization** and **Cloud-native:** improve existing workloads or build new ones with modern Azure services
 
-**Adopt:**
-- **Migrate track:** Rehost, replatform existing workloads using Azure Migrate
-- **Innovate track:** Build new cloud-native capabilities using modern Azure services
+**Governance:**
+- A continuous five-step process: **build a cloud governance team** (once), then **assess cloud risks** → **document governance policies** → **enforce policies** → **monitor compliance**, repeated as risks change
+- Enforced with Azure Policy, management groups, RBAC and deployment stacks. Azure Blueprints is retiring and has no place in new designs
 
-**Govern:**
-- Five Governance Disciplines: Cost Management, Security Baseline, Identity Baseline, Resource Consistency, Deployment Acceleration
-- Implemented via: Azure Policy, Management Groups, RBAC, Blueprints
+**Security:**
+- Secure the whole estate, alongside governance and management rather than after them. See the Security pillar above
 
-**Manage:**
-- Operational baseline: Log Analytics, Azure Monitor, Backup
-- Business alignment: SLAs per workload, criticality classification
-- Advanced: Workload-specific operations (e.g., SQL tuning, Kubernetes monitoring)
+**Management:**
+- The **RAMP** approach: **Ready** your cloud operations (operating model, owners, runbooks), **Administer** (change, deployments, configuration drift), **Monitor** (health, compliance, cost) and **Protect** (security operations, backup and disaster recovery)
+- Responsibilities split between the **central platform** team and **workload** teams
 
 ---
 
@@ -298,8 +300,12 @@ flowchart LR
 | Reduce Azure VM costs for a 3-year committed workload | **3-year Reservations** (up to 72% off) |
 | VM cost saving with existing Windows Server licences | **Azure Hybrid Benefit** (up to 40%) |
 | Dev/test VMs running overnight unnecessarily | **Auto-shutdown** schedule |
-| Organisation starting cloud adoption journey | CAF: begin at **Strategy** → **Plan** → **Ready** |
+| Organisation starting cloud adoption journey | CAF: begin at **Strategy** → **Planning** → **Architecture (Ready)** |
 | Need a standardised governed Azure environment for workloads | **Azure Landing Zone** |
+| Internet-facing workload vs internal-only workload in a landing zone | **Online** vs **Corp** management group under Landing zones |
+| Hand new teams pre-governed subscriptions quickly and repeatably | **Subscription vending** from the platform landing zone |
+| Structure for day-to-day cloud operations in CAF | **Manage: RAMP** (Ready, Administer, Monitor, Protect) |
+| "What changed on this resource before the outage?" | **Change Analysis** in Azure Resource Graph |
 | Detect poor security configurations across Azure | **Defender for Cloud — Secure Score** |
 | Monitor all Azure operations for audit trail | **Activity Log** (extend with Log Analytics for >90 days) |
 

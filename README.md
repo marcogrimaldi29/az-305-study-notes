@@ -75,7 +75,8 @@ az-305-study-notes/
 ├── 03-business-continuity.md             ← Domain 3 (15–20%)
 ├── 04-infrastructure-solutions.md        ← Domain 4 (30–35%)
 ├── 05-well-architected-framework.md      ← WAF pillars + Cloud Adoption Framework
-└── 06-quick-reference-cheatsheet.md      ← Last-minute review & exam traps
+├── 06-quick-reference-cheatsheet.md      ← Last-minute review & exam traps
+└── 07-azure-architectures.md             ← Architecture choices by type and industry compliance
 ```
 
 ---
@@ -87,7 +88,8 @@ az-305-study-notes/
 | 📚 Microsoft's AZ-305 Certification Learning Paths | [Certification Learning Paths](https://learn.microsoft.com/en-us/credentials/certifications/azure-solutions-architect/) |
 | 📄 Official Exam Page | [AZ-305 Exam](https://learn.microsoft.com/en-us/credentials/certifications/exams/az-305/) |
 | 📋 Skills Measured / Study Guide | [Official Study Guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305) |
-| 🧪 Free Practice Assessment | [Practice Assessment](https://learn.microsoft.com/en-us/credentials/certifications/exams/az-305/practice/assessment?assessment-type=practice&assessmentId=15) |
+| 🧪 Free Practice Assessment | [Practice Assessment on AI Skills Navigator](https://aka.ms/AZ305-PA) (sign in, then launch it). The [legacy Learn version](https://aka.ms/AZ305-LearnPA) is no longer updated |
+| 🎬 Exam Prep Video | [AZ-305 Exam Prep](https://aka.ms/AZ305-ExamPrep) |
 | 🎬 Exam Readiness Videos | [Exam Readiness Zone](https://learn.microsoft.com/en-us/shows/exam-readiness-zone/) |
 | 🏗️ Architecture Reference | [Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/) |
 | 💶 EU Exam Pricing | [Pearson VUE Microsoft](https://home.pearsonvue.com/microsoft) |
@@ -111,12 +113,13 @@ az-305-study-notes/
 | File | Topics Covered |
 |------|---------------|
 | [📘 00 — Azure Prerequisites](./00-azure-prerequisites.md) | Regions, AZs, VNets, storage, identity basics, SLAs |
-| [🔐 01 — Identity, Governance & Monitoring](./01-identity-governance-monitoring.md) | Entra ID, RBAC, Key Vault, on-premises access, PIM, Azure Policy, Monitor, Sentinel |
-| [🗄️ 02 — Data Storage Solutions](./02-data-storage-solutions.md) | SQL family, Cosmos DB, Blob, ADLS Gen2, Synapse, ADF |
-| [🔄 03 — Business Continuity](./03-business-continuity.md) | HA, DR, SLA math, Azure Backup, ASR, geo-replication |
-| [🏗️ 04 — Infrastructure Solutions](./04-infrastructure-solutions.md) | Compute, App Architecture, App Configuration, IaC & CI/CD, Networking, Migrations |
+| [🔐 01 — Identity, Governance & Monitoring](./01-identity-governance-monitoring.md) | Entra ID, external identities, RBAC, Key Vault, on-premises access, PIM, Azure Policy and compliance, Monitor, log routing, Sentinel |
+| [🗄️ 02 — Data Storage Solutions](./02-data-storage-solutions.md) | SQL family, Cosmos DB, storage accounts, Blob protection, ADLS Gen2, Azure Files, Synapse, Microsoft Fabric, ADF |
+| [🔄 03 — Business Continuity](./03-business-continuity.md) | HA, DR, SLA math, Azure Backup for VMs, databases, blobs and files, ASR, failover groups |
+| [🏗️ 04 — Infrastructure Solutions](./04-infrastructure-solutions.md) | Compute, batch, App Architecture, App Configuration, IaC & CI/CD, Networking, Migrations |
 | [🏛️ 05 — Well-Architected & CAF](./05-well-architected-framework.md) | WAF 5 pillars, CAF lifecycle, Landing Zones |
 | [⚡ 06 — Quick Reference Cheatsheet](./06-quick-reference-cheatsheet.md) | Key numbers, decision tables, exam traps, final checklist |
+| [🏗️ 07 — Azure Architectures](./07-azure-architectures.md) | Architecture choices by type, and compliance for financial services, healthcare, government, retail, energy and manufacturing |
 
 ---
 
@@ -128,7 +131,7 @@ These notes are hosted on **GitHub Pages** and published as a searchable website
 
 The site includes full-text search, Mermaid diagram rendering, and mobile-friendly navigation for on-the-go review. 
 
-These notes are designed to be a structured, exam-focused summary of the most important concepts and services baseds on the official [Microsoft AZ-305 Study Guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305) and its criteria.
+These notes are designed to be a structured, exam-focused summary of the most important concepts and services based on the official [Microsoft AZ-305 Study Guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305) and its criteria.
 
 Additional study notes maintained by me are also available for those pursuing Microsoft and Azure certifications at the following Landing Page:
 
