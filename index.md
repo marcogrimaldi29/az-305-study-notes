@@ -146,7 +146,7 @@ flowchart LR
 |----------|------|
 | 🎓 Microsoft Certification Path | [AZ-305 Certification Path](https://learn.microsoft.com/en-us/credentials/certifications/azure-solutions-architect/) |
 | 📋 Skills Measured Guide | [Official Study Guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305) |
-| 🧪 Free Practice Assessment | [Practice Test](https://aka.ms/AZ305-PA) |
+| 🧪 Free Practice Assessment | [Practice Assessment on AI Skills Navigator](https://aka.ms/AZ305-PA) (sign in, then launch it). The [legacy Learn version](https://aka.ms/AZ305-LearnPA) is no longer updated |
 | 🎬 Exam Prep Video | [AZ-305 Exam Prep](https://aka.ms/AZ305-ExamPrep) |
 | 🏗️ Architecture Center | [Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/) |
 | 💶 EU Exam Booking | [Pearson VUE Microsoft](https://home.pearsonvue.com/microsoft) |
