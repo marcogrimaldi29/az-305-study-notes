@@ -212,7 +212,7 @@ graph LR
 
 ### 🔒 Protecting Relational Data — Encryption, Masking & Auditing
 
-> 📋 **Study guide skill:** *Recommend a solution for data protection.* Protect the data itself (encryption, masking, tamper evidence) and record who touches it. Recovery from deletion or corruption (point-in-time restore, long-term retention, geo-restore) is covered in [03 — Design Azure Backup Solutions](/az-305-study-notes/03-business-continuity/#-33-design-azure-backup-solutions).
+> 📋 **Study guide skill:** *Recommend a solution for data protection.* Protect the data itself (encryption, masking, tamper evidence) and record who touches it. Recovery from deletion or corruption (point-in-time restore, long-term retention, geo-restore) is covered in [03 — Backup and Recovery for Databases](/az-305-study-notes/03-business-continuity/#-backup-and-recovery-for-databases).
 
 | Requirement | Feature | Notes |
 |-------------|---------|-------|
@@ -414,7 +414,7 @@ flowchart TD
 | Storage account deleted | **Resource lock** (`CanNotDelete`) | Nobody, Owners included, can delete the account until the lock is removed |
 | Regulatory retention (SEC 17a-4(f), FINRA, CFTC) | **Immutable storage**: time-based retention or legal hold | Data can be read but not changed or deleted. **Container-level** WORM works with Hierarchical Namespace; **version-level** WORM needs versioning and doesn't. **Lock** the policy for compliance |
 | Copy block blobs to another account or region | **Object replication** | Asynchronous copy between containers. Needs versioning on both accounts and change feed on the source. Not available with Hierarchical Namespace |
-| Separate, managed backup copy | **Azure Backup** for blobs (operational and vaulted) | See [03 — Design Azure Backup Solutions](/az-305-study-notes/03-business-continuity/#-33-design-azure-backup-solutions) |
+| Separate, managed backup copy | **Azure Backup** for blobs (operational and vaulted) | See [03 — Backup and Recovery for Blobs and Azure Files](/az-305-study-notes/03-business-continuity/#-backup-and-recovery-for-blobs-and-azure-files) |
 | Region outage | **GRS / GZRS** + customer-managed failover | The RA- variants also allow reads from the secondary |
 
 > **Exam Caveats ⚠️:**
