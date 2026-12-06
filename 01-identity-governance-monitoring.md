@@ -2,7 +2,7 @@
 layout: default
 title: "01 — Identity, Governance & Monitoring"
 nav_order: 3
-description: "Design identity, governance and monitoring solutions: Entra ID, Hybrid Identity, MFA, Conditional Access, Identity Protection, RBAC, Managed Identities, Key Vault, Managed HSM, application proxy, Private Access, Azure Arc, PIM, Access Reviews, Entitlement Management, Lifecycle Workflows, Azure Policy, Management Groups, Azure Monitor, Sentinel. AZ-305 Domain 1 (25–30%)."
+description: "Design identity, governance and monitoring solutions: Entra ID, Hybrid Identity, Connect Sync vs Cloud Sync, External ID, MFA, Conditional Access, Identity Protection, RBAC, Managed Identities, Key Vault, Managed HSM, application proxy, Private Access, Azure Arc, PIM, Access Reviews, Entitlement Management, Lifecycle Workflows, Azure Policy, Management Groups, Azure Monitor, Sentinel. AZ-305 Domain 1 (25–30%)."
 permalink: /01-identity-governance-monitoring/
 mermaid: true
 ---
@@ -27,10 +27,12 @@ mindmap
         User Risk
         Sign-in Risk
         Risk Detections
+      External ID
+        B2B Collaboration
+        Customer Identity
     1.2 Authorization
       Azure RBAC
       Managed Identities
-      External Identities B2B/B2C
       Key Vault & Managed HSM
       On-premises Access
         Application Proxy
@@ -55,14 +57,39 @@ mindmap
     1.4 Azure Governance
       Management Groups
       Azure Policy
+      Compliance & Initiatives
       Cost Management & Tagging
     1.5 Monitoring
       Azure Monitor
+      Routing Logs
       Log Analytics / KQL
       Application Insights
       Microsoft Sentinel
       Network Watcher
 ```
+
+---
+
+## 📋 Study Guide Skill Map
+
+The study guide (skills measured as of **April 17, 2026**) lists this domain's skills in the order below, starting with monitoring. These notes keep their own section numbers, so use this table to find where each skill is covered.
+
+| Study guide skill | Where it's covered |
+|-------------------|--------------------|
+| **Design solutions for logging and monitoring** | |
+| Recommend a logging solution | [Azure Monitor Architecture](#azure-monitor-architecture) · [Log Analytics Workspace — Design Decisions](#log-analytics-workspace--design-decisions) |
+| Recommend a solution for routing logs | [Routing Logs — Diagnostic Settings & Data Collection Rules](#-routing-logs--diagnostic-settings--data-collection-rules) |
+| Recommend a monitoring solution | [Application Insights](#application-insights--skus--key-features) · [Microsoft Sentinel](#microsoft-sentinel--siem--soar) |
+| **Design authentication and authorization solutions** | |
+| Recommend an authentication solution | [1.1 Design Authentication Solutions](#-11-design-authentication-solutions) |
+| Recommend an identity management solution | [Hybrid Identity](#hybrid-identity--decision-flow) · [External Identities](#-external-identities--b2b-collaboration--entra-external-id) · [Lifecycle Workflows](#-lifecycle-workflows) |
+| Recommend a solution for authorizing access to Azure resources | [Azure RBAC](#azure-rbac--built-in-roles) · [Managed Identities](#managed-identities--deep-dive) |
+| Recommend a solution for authorizing access to on-premises resources | [Authorizing Access to On-Premises Resources](#-authorizing-access-to-on-premises-resources) |
+| Recommend a solution to manage secrets, certificates, and keys | [Azure Key Vault — Choosing a Key Store](#-azure-key-vault--choosing-a-key-store) and the two Key Vault sections after it |
+| **Design governance** | |
+| Recommend a structure for management groups, subscriptions, and resource groups, and a strategy for resource tagging | [Management Group Hierarchy](#management-group-hierarchy-design-patterns) · [Resource Tagging Strategy](#resource-tagging-strategy) |
+| Recommend a solution for managing compliance | [Azure Policy — Effects](#azure-policy--effects-ordered-by-severity) · [Managing Compliance](#-managing-compliance--initiatives-remediation--regulatory-standards) |
+| Recommend a solution for identity governance | [PIM](#%EF%B8%8F-privileged-identity-management-pim) · [Access Reviews](#-access-reviews) · [Entitlement Management](#-entitlement-management) · [Lifecycle Workflows](#-lifecycle-workflows) |
 
 ---
 
@@ -101,6 +128,24 @@ flowchart TD
 > - PTA requires **at least 3 agents** for HA — failure of all agents = login failure
 > - **Seamless SSO** works with both PHS and PTA — auto-signs in users on domain-joined devices
 
+**Which sync engine? Connect Sync vs Cloud Sync:**
+
+| Need | Microsoft Entra Connect Sync | Microsoft Entra Cloud Sync |
+|------|------------------------------|----------------------------|
+| Where the sync engine runs | On an on-premises server you install, patch and back up | In Microsoft Entra ID. On-premises you run only lightweight provisioning agents |
+| High availability | One active server, plus an optional staging server you switch to by hand | Several active agents with automatic failover |
+| Disconnected forests (mergers and acquisitions) | ❌ | ✅ |
+| Directory size | No per-domain object limit. Groups up to 250,000 members | Up to **150,000 objects per domain**. Groups up to 50,000 members |
+| Advanced sync rules, attribute-based filtering | ✅ | Basic only (expression builder, OU scoping) |
+| Set up PTA or AD FS federation from the tool | ✅ | ❌ (configured separately) |
+| Group provisioning from Entra ID to AD DS | ❌ | ✅ |
+| Password hash sync, password writeback, Exchange hybrid, device sync for hybrid join | ✅ | ✅ |
+
+> **Exam Caveats ⚠️:**
+> - Microsoft's new sync features land in **Cloud Sync**. Choose it unless the scenario needs something only Connect Sync does: advanced sync rules or attribute filtering, more than 150,000 objects in a domain, or PTA or federation set up from the sync tool
+> - **Disconnected forests** that can't be joined by a trust, typically after a merger, point to **Cloud Sync**
+> - Both engines can run side by side in the same forest if their scopes don't overlap
+
 ---
 
 ### Multi-Factor Authentication (MFA)
@@ -129,9 +174,9 @@ flowchart TD
 ```mermaid
 flowchart LR
     SIGNAL["📡 Signals\n—————\nUser / Group\nDevice compliance\nLocation / IP\nApp being accessed\nSign-in risk (P2)\nUser risk (P2)"] --> ENGINE["⚙️ Policy Engine\n(Entra ID P1/P2)"]
-    ENGINE --> GRANT["✅ Grant Access\n—————\nRequire MFA\nRequire compliant device\nRequire Hybrid AD join\nRequire approved app\nRequire app protection"]
+    ENGINE --> GRANT["✅ Grant Access\n—————\nRequire MFA\nRequire compliant device\nRequire Entra hybrid joined device\nRequire approved app\nRequire app protection"]
     ENGINE --> BLOCK["🚫 Block Access"]
-    ENGINE --> SESSION["🎛️ Session Controls\n—————\nLimit session duration\nApp enforced restrictions\nCloud App Security"]
+    ENGINE --> SESSION["🎛️ Session Controls\n—————\nLimit session duration\nApp enforced restrictions\nDefender for Cloud Apps\n(Conditional Access app control)"]
 ```
 
 **Licence requirements:**
@@ -214,6 +259,34 @@ flowchart TD
 > - **Risk ≠ blocked**: by itself Identity Protection only *scores* risk. You need a **Conditional Access policy** with a risk condition to take action
 > - Users can **self-remediate** without admin intervention if SSPR and MFA are enabled — this is the recommended path for sign-in risk
 > - **Confirm compromised** escalates risk to High and triggers any CA policies at that level; **Dismiss** clears the risk without treatment
+
+---
+
+### 🌐 External Identities — B2B Collaboration & Entra External ID
+
+> 📋 **Study guide skill:** *Recommend an identity management solution.* Partners and customers sign in with identities you don't own. The design question is which **Microsoft Entra External ID** configuration holds them.
+
+```mermaid
+flowchart TD
+    START([Who are the external users?]) --> Q1{"Partners working\nwith your staff?"}
+    Q1 -->|Yes| WF["🏢 Workforce tenant\nB2B collaboration (guest users)\n+ B2B direct connect for Teams"]
+    Q1 -->|"No — consumers or\nbusiness customers\nof your app"| EXT["🛒 External tenant\nCustomer identity (CIAM)\nSign-up / sign-in user flows"]
+```
+
+| | Workforce tenant (B2B) | External tenant (customer identity) |
+|---|---|---|
+| Who signs in | Partners, contractors, vendors | Consumers and business customers of your apps |
+| Where they live | **Guest users** in your own Entra ID tenant | Accounts in a **separate tenant** dedicated to your customer-facing apps |
+| Identities they bring | Their own Entra ID, Microsoft account, Google, email one-time passcode, SAML or WS-Fed identity providers | Email and password, email one-time passcode, social accounts (Google, Facebook), OIDC or SAML identity providers |
+| Key features | **B2B collaboration**, **B2B direct connect** (Teams shared channels), cross-tenant access settings, access packages | Sign-up and sign-in **user flows**, company branding, custom authentication extensions |
+| Governance | Conditional Access, access reviews and Entitlement Management apply to guests | ID Protection and ID Governance aren't available |
+| Billing | Monthly active users (MAU). The first **50,000 MAU** a month are free | Monthly active users. The first **50,000 MAU** a month are free |
+
+> **Exam Caveats ⚠️:**
+> - **Azure AD B2C no longer sells to new customers.** Since **May 1, 2025** new customers can't buy it. Existing B2C tenants keep working and are supported until at least **May 2030**, but B2C P2 was retired on **March 15, 2026**. For a new customer-facing app, the answer is **External ID in an external tenant**
+> - B2B collaboration is now part of External ID ("External ID B2B collaboration"). It still lives in your workforce tenant
+> - **Cross-tenant access settings** control which other Entra tenants can collaborate with you, inbound and outbound, and whether you trust their MFA and device claims
+> - A guest gets **no Azure access** until you assign it an Azure RBAC role
 
 ---
 
@@ -425,7 +498,7 @@ Microsoft Entra ID Governance covers four pillars:
 graph LR
     GOVROOT["🛡️ Entra ID\nIdentity Governance"]
     PIM_N["⏱️ PIM\nPrivileged Identity\nManagement"]
-    AR["🔍 Access Reviews\nPerodic validation\nof existing access"]
+    AR["🔍 Access Reviews\nPeriodic validation\nof existing access"]
     EM["📦 Entitlement\nManagement\nAccess lifecycle\nfor all users"]
     LW["🔄 Lifecycle\nWorkflows\nHR-driven\nautomation"]
 
@@ -442,10 +515,12 @@ graph LR
 
 | Pillar | Licence | Core Question Answered |
 |--------|---------|----------------------|
-| PIM | P2 | Who has privileged access *right now* and why? |
-| Access Reviews | P2 | Does this person *still need* this access? |
-| Entitlement Management | P2 | How does someone *request and get* access? |
-| Lifecycle Workflows | Entra ID Governance (P2+) | What happens *automatically* when someone joins, moves, or leaves? |
+| PIM | **P2** | Who has privileged access *right now* and why? |
+| Access Reviews | **P2** for the core features · **Entra ID Governance** for the advanced ones | Does this person *still need* this access? |
+| Entitlement Management | **P2** for the core features · **Entra ID Governance** for the advanced ones | How does someone *request and get* access? |
+| Lifecycle Workflows | **Entra ID Governance** only | What happens *automatically* when someone joins, moves, or leaves? |
+
+> **Licensing note:** Microsoft Entra ID Governance is an **add-on**. It needs P1 or P2 in the tenant, and **Microsoft Entra Suite** includes it. Access review and Entitlement Management features that were generally available in P2 stay in P2. Newer ones need ID Governance, for example machine-learning review recommendations, reviews of inactive users only, Logic Apps custom extensions and auto-assignment policies.
 
 ---
 
@@ -536,7 +611,7 @@ flowchart TD
 | **Recommendations** | Based on last sign-in activity | Users with no sign-in in 30+ days flagged for removal |
 
 > **Exam Caveats ⚠️:**
-> - Access Reviews require **Entra ID P2**
+> - Access Reviews need **Entra ID P2** for the core features. Reviews of inactive users only, machine-learning recommendations and multi-resource (catalog) reviews need **Entra ID Governance**
 > - **Auto-apply must be explicitly enabled** — if off, an admin must manually apply review results after the review period closes
 > - Access Reviews are **separate from PIM** but they integrate: PIM has its own built-in access review schedule for privileged roles
 > - The exam may describe access reviews as "periodic certification of access" — same concept
@@ -587,11 +662,11 @@ graph TD
 | **Focus** | Privileged role JIT activation | Validating *existing* access | Requesting and granting *new* access |
 | **Trigger** | User self-activates | Scheduled review | User submits a request |
 | **Best for** | Admin / high-privilege roles | Recurring certification of any access | Self-service access requests (employees + guests) |
-| **Handles external users?** | ❌ No | ✅ Yes (guest group membership) | ✅ Yes (Connected Organizations) |
-| **Licence** | P2 | P2 | P2 |
+| **Handles external users?** | ⚠️ Guests can hold eligible roles, but PIM doesn't onboard them | ✅ Yes (guest group membership) | ✅ Yes (Connected Organizations) |
+| **Licence** | P2 | P2 (advanced: ID Governance) | P2 (advanced: ID Governance) |
 
 > **Exam Caveats ⚠️:**
-> - Entitlement Management requires **Entra ID P2**
+> - Entitlement Management needs **Entra ID P2** for the core features. Custom extensions (Logic Apps), auto-assignment policies and Verified ID checks need **Entra ID Governance**
 > - **Connected Organizations** are the mechanism for B2B external access requests — the partner doesn't need to be managed by you, just an Entra ID tenant or verified domain
 > - Access packages can contain groups, apps, and SharePoint Online sites — but not individual SharePoint files or folders
 > - When an access package policy includes an **access review**, the review is triggered automatically at the configured interval — no manual scheduling needed
@@ -623,13 +698,13 @@ flowchart LR
 
 | Aspect | Detail |
 |--------|--------|
-| Licence required | **Microsoft Entra ID Governance** (superset of P2) |
+| Licence required | **Microsoft Entra ID Governance** or **Microsoft Entra Suite** (P2 alone isn't enough) |
 | Trigger | HR attribute changes (employeeHireDate, employeeLeaveDate, jobTitle) |
 | Integration | Works with Workday, SAP SuccessFactors, and other HR connectors via Entra provisioning |
 | Task types | Generate TAP · Add/remove group membership · Enable/disable account · Delete account · Send email notification |
 
 > **Exam Caveats ⚠️:**
-> - Lifecycle Workflows require the **Entra ID Governance** licence — this is distinct from P1 and P2, though P2 is included within it
+> - Lifecycle Workflows need the **Entra ID Governance** licence (or Entra Suite) — **P2 alone isn't enough**. ID Governance is an add-on that needs P1 or P2 in the tenant
 > - The key differentiator vs Azure AD provisioning is **temporal triggers**: Lifecycle Workflows act *before* the first day (pre-boarding) and *after* the last day (post-offboarding), not just at the moment of account creation
 > - **Temporary Access Pass (TAP)** generation on day-1 is a common Lifecycle Workflows exam scenario — it lets a new hire enrol in MFA without needing a password
 
@@ -641,29 +716,43 @@ flowchart LR
 
 ```mermaid
 graph TD
-    ROOT["⬛ Root MG"]
-    PLAT["🏗️ Platform MG\n(shared infrastructure)"]
+    ROOT["⬛ Tenant Root Group"]
+    TOP["🏢 Intermediate root MG\n(e.g. Contoso)"]
+    PLAT["🏗️ Platform MG\n(shared services)"]
     LAND["🏢 Landing Zones MG\n(workloads)"]
     SAND["🧪 Sandbox MG\n(experimentation)"]
     DECOM["🗑️ Decommissioned MG"]
 
-    ROOT --> PLAT
-    ROOT --> LAND
-    ROOT --> SAND
-    ROOT --> DECOM
+    ROOT --> TOP
+    TOP --> PLAT
+    TOP --> LAND
+    TOP --> SAND
+    TOP --> DECOM
 
-    PLAT --> CONN["Connectivity Sub\n(Hub VNets, ExpressRoute)"]
-    PLAT --> MGMT["Management Sub\n(Monitor, Backup, Automation)"]
-    PLAT --> ID["Identity Sub\n(AD DS, Entra ID P)"]
+    PLAT --> SEC["Security MG + sub\n(Sentinel, SIEM tooling)"]
+    PLAT --> MGMT["Management MG + sub\n(Log Analytics, Automation)"]
+    PLAT --> ID["Identity MG + sub\n(AD DS / Entra Domain Services)"]
+    PLAT --> CONN["Connectivity MG + sub\n(Hub VNet or Virtual WAN,\nFirewall, ExpressRoute)"]
 
     LAND --> CORP["Corp MG\n(connected to hub)"]
     LAND --> ONLINE["Online MG\n(internet-facing)"]
 
-    CORP --> PROD["Production Sub"]
-    CORP --> DEV["Dev/Test Sub"]
+    CORP --> PROD["Workload subscriptions\n(one per app and environment)"]
 ```
 
-> This follows the **Azure Enterprise-Scale Landing Zone** pattern — the reference architecture Microsoft recommends for large organisations.
+> This follows the **Azure landing zone** reference architecture (formerly called *Enterprise-Scale*). Don't use the tenant root group directly: put an intermediate root management group under it. The current hierarchy has a separate **Security** management group, holding Sentinel and SIEM tooling, next to Management, Identity and Connectivity.
+
+**Design rules for management groups, subscriptions and resource groups:**
+
+| Level | Use It For | Limits and Rules |
+|-------|-----------|-----------------|
+| **Management group** | Applying policy and RBAC once to many subscriptions | Up to **6 levels** below the root (root and subscription levels not counted) and **10,000** per tenant. Each management group or subscription has **one parent** |
+| **Subscription** | Unit of **scale, billing and isolation**. Hand out one per workload and environment ("subscription vending") | Has its own quotas and limits, and can be moved between management groups |
+| **Resource group** | Resources that share a **lifecycle**: deployed, managed and deleted together | A resource belongs to exactly one resource group. RBAC, policy and locks assigned to it apply to all its resources |
+
+> **Exam Caveats ⚠️:**
+> - Keep the hierarchy **flat** (3–4 levels) and organise it by **governance needs**, not by org chart or region. Create separate management groups for a region only when data residency rules require it
+> - Policy and RBAC assigned at a management group **inherit** to every subscription, resource group and resource beneath it
 
 ### Azure Policy — Effects Ordered by Severity
 
@@ -690,10 +779,12 @@ flowchart LR
 | `Modify` | ❌ | ✅ (remediation task) | Enforce tags, modify properties |
 | `DeployIfNotExists` | ❌ | ✅ (remediation task) | Deploy companion resource |
 | `Deny` | ✅ | ❌ | Hard enforcement — block non-compliant |
+| `DenyAction` | ❌ (blocks **delete** requests) | ❌ | Stop critical resources being deleted, even by Owners |
 
 > **Exam Caveats ⚠️:**
 > - `Audit` logs non-compliance but **never blocks** — resources can still be created
 > - `Deny` is a hard stop — plan carefully before applying at scale
+> - `DenyAction` supports only the **delete** action today. Set `cascadeBehaviors` to `deny` to also block deleting the resource group that contains the resource. `AuditAction` is its log-only form
 > - `DeployIfNotExists` and `Modify` need a **managed identity** to execute remediation tasks
 > - Policies assigned at a **Management Group** apply to **all subscriptions underneath** (inheritance)
 
@@ -702,7 +793,7 @@ flowchart LR
 **Recommended tag taxonomy:**
 
 | Tag Name | Example Value | Purpose |
-|----------|--------------|---------||
+|----------|--------------|---------|
 | `Environment` | `Production` / `Dev` / `Test` | Filter cost by environment |
 | `Owner` | `team-finance@contoso.com` | Accountability and alerts |
 | `CostCenter` | `FIN-001` | Chargeback / showback reporting |
@@ -714,6 +805,37 @@ flowchart LR
 > - Tags do **not inherit** from resource groups to child resources — use Azure Policy to enforce tag inheritance
 > - Max **50 tags** per resource
 > - Tag values are **case-sensitive** for querying (inconsistent casing breaks reporting)
+
+### 🧾 Managing Compliance — Initiatives, Remediation & Regulatory Standards
+
+> 📋 **Study guide skill:** *Recommend a solution for managing compliance.* Azure Policy enforces single rules. This section covers how you group them, report against a named standard and fix what's non-compliant.
+
+```mermaid
+flowchart LR
+    STD["📚 Regulatory standard\n(ISO 27001, PCI DSS,\nNIST SP 800-53, CIS)"] --> INIT["📦 Policy initiative\n(set of policy definitions)"]
+    INIT -->|"Assign at management\ngroup or subscription"| EVAL["🔍 Compliance evaluation\n(new + existing resources)"]
+    EVAL --> DASH["📊 Defender for Cloud\nregulatory compliance dashboard"]
+    EVAL --> REM["🔧 Remediation task\n(Modify / DeployIfNotExists)"]
+    EVAL --> EXEMPT["📝 Exemption\n(Waiver or Mitigated)"]
+```
+
+| Tool | What It Does | Use When |
+|------|-------------|----------|
+| **Policy initiative** (policy set) | Groups many policy definitions into one assignment with shared parameters | You track a goal ("all storage is private and encrypted") or a standard as one unit |
+| **Built-in regulatory initiatives** | Initiatives mapped to the controls of ISO 27001, NIST SP 800-53, PCI DSS, CIS and others | An auditor asks how your Azure resources meet a named standard |
+| **Microsoft cloud security benchmark (MCSB)** | The default standard Defender for Cloud assesses on every subscription | A free security baseline with no extra setup |
+| **Defender for Cloud regulatory compliance dashboard** | Pass/fail for each control of every standard you add, across Azure, AWS and GCP | Continuous compliance reporting for auditors |
+| **Remediation task** | Brings **existing** non-compliant resources into line, using the assignment's managed identity | `Modify` and `DeployIfNotExists` policies, for resources created before the assignment |
+| **Exemption** | Keeps a resource in scope but out of the compliance result, as **Waiver** or **Mitigated**, with an optional expiry date | A justified exception that must stay on record |
+| **Exclusion** (`notScopes`) | Leaves a scope out of the assignment entirely | A scope the policy should never evaluate |
+| **Resource lock** | `CanNotDelete` or `ReadOnly` on a subscription, resource group or resource | Stop accidental deletion or change, even by Owners |
+
+> **Exam Caveats ⚠️:**
+> - To enforce or report on a *standard* with many controls, assign an **initiative**, not dozens of single policies
+> - MCSB is assessed for free. Adding **other standards** to the regulatory compliance dashboard needs at least one **paid Defender for Cloud plan** (Defender for Servers Plan 1 and Defender for APIs Plan 1 don't count)
+> - A new assignment only **reports** on existing resources. To fix them, run a **remediation task**, which works only for `Modify` and `DeployIfNotExists`
+> - An **exemption** leaves an audit trail and can expire. An **exclusion** silently removes the scope
+> - Regulatory compliance in Defender for Cloud is built on Azure Policy initiatives, so it reports the same evaluation results you see in Azure Policy
 
 ---
 
@@ -753,6 +875,71 @@ graph LR
     Monitor --> Actions
 ```
 
+### 📤 Routing Logs — Diagnostic Settings & Data Collection Rules
+
+> 📋 **Study guide skill:** *Recommend a solution for routing logs.* Most Azure log data isn't stored anywhere until you route it. How you route it depends on where it comes from.
+
+```mermaid
+flowchart LR
+    subgraph SRC["📡 Source"]
+        direction TB
+        RESLOG["Azure resource logs\n+ platform metrics"]
+        ACT["Activity log\n(per subscription)"]
+        ENTRA["Entra ID sign-in\n+ audit logs"]
+        GUEST["VM / Arc server\nguest OS data"]
+    end
+
+    subgraph HOW["🔀 Route with"]
+        direction TB
+        DS["Diagnostic settings\n(up to 5 per resource)"]
+        DCR["Azure Monitor Agent\n+ Data Collection Rule"]
+    end
+
+    subgraph DEST["🎯 Destination"]
+        direction TB
+        LAW["Log Analytics workspace\n(KQL, alerts, Sentinel)"]
+        SA["Storage account\n(low-cost archive)"]
+        EH["Event Hubs\n(stream to a third-party SIEM)"]
+        PARTNER["Partner solution\n(Azure Native ISV services)"]
+    end
+
+    RESLOG --> DS
+    ACT --> DS
+    ENTRA --> DS
+    GUEST --> DCR
+    DS --> LAW
+    DS --> SA
+    DS --> EH
+    DS --> PARTNER
+    DCR --> LAW
+```
+
+**What to configure for each data source:**
+
+| Data | How You Route It | Notes |
+|------|-----------------|-------|
+| **Resource logs** (operations inside a resource) | A **diagnostic setting** on each resource | Not collected at all until you create one. Use Azure Policy (`DeployIfNotExists`) to add them at scale |
+| **Platform metrics** | Collected automatically. Add a **diagnostic setting** to copy them to Logs or outside Azure | Kept for 93 days in the metrics store |
+| **Activity log** (who did what to which resource) | A **diagnostic setting at subscription level** | Kept for 90 days at no cost. Route it to a workspace for longer retention and KQL |
+| **Microsoft Entra ID sign-in and audit logs** | A **diagnostic setting in Microsoft Entra ID** | Exporting sign-in logs needs Entra ID P1 or P2 |
+| **Guest OS logs and performance counters** (VMs, scale sets, Arc servers) | **Azure Monitor Agent (AMA)** + a **Data Collection Rule (DCR)** | One DCR can serve many machines, and a machine can have many DCRs |
+| **Custom logs and the Logs Ingestion API** | A **DCR** | A DCR **transformation** can filter or reshape data before it's stored |
+
+**Choosing a destination:**
+
+| Destination | Choose It When | Watch Out For |
+|-------------|---------------|--------------|
+| **Log Analytics workspace** | You need KQL queries, log alerts, workbooks or Sentinel | Ingestion cost. Pick a table plan (Analytics, Basic or Auxiliary) to match how often you query |
+| **Storage account** | Cheapest long-term archive for audit or compliance | No KQL. Add lifecycle rules, and an immutability policy if logs must not change |
+| **Event Hubs** | Streaming to a third-party SIEM (Splunk, QRadar) or to custom processing | You build or buy the consumer |
+| **Partner solution** | You already run an Azure Native ISV service such as Datadog or Elastic | Needs that partner resource |
+
+> **Exam Caveats ⚠️:**
+> - A resource can have up to **5 diagnostic settings**, and each setting sends to **at most one destination of each type**. Two workspaces need two settings
+> - For a regional resource, the **storage account** and **event hub** must be in the **same region** as the resource. The Log Analytics workspace can be in any region, and in another subscription. Use **Azure Lighthouse** to send to another tenant
+> - The **Log Analytics agent (MMA) is retired** (August 31, 2024) and its ingestion stopped in March 2026. Use the **Azure Monitor Agent** with DCRs. Built-in Azure Policy initiatives install AMA and associate a DCR at scale
+> - **DCR transformations** are the main cost lever: drop noisy rows or sensitive columns before you pay to ingest them
+
 ### Log Analytics Workspace — Design Decisions
 
 | Scenario | Recommendation |
@@ -770,7 +957,7 @@ graph LR
 | Deployment Mode | Description | Recommended? |
 |----------------|-------------|-------------|
 | **Workspace-based** (default) | Backed by Log Analytics workspace | ✅ Yes — unified querying |
-| **Classic** (legacy) | Standalone, separate storage | ❌ No — being retired |
+| **Classic** (legacy) | Standalone, separate storage | ❌ Retired on February 29, 2024. Classic resources no longer ingest data until converted to workspace-based |
 
 **Key capabilities:**
 
@@ -812,7 +999,9 @@ flowchart TD
 | Licence required | Sentinel workspace (pay per GB) | Included with Monitor |
 | SLA | **99.9%** | **99.9%** |
 
-> **Exam Caveat ⚠️:** Sentinel is built **on top of** a Log Analytics Workspace. You need to provision a workspace first. Costs are based on data ingestion (GB/day) — design data collection carefully to avoid surprise costs.
+> **Exam Caveats ⚠️:**
+> - Sentinel is built **on top of** a Log Analytics Workspace. You need to provision a workspace first. Costs are based on data ingestion (GB/day) — design data collection carefully to avoid surprise costs
+> - Sentinel now runs in the **Microsoft Defender portal**, alongside Defender XDR. New customers have been onboarded there automatically since July 2025, and support in the Azure portal ends after **March 31, 2027**
 
 ---
 
@@ -830,7 +1019,16 @@ flowchart TD
 | Require MFA only when sign-in is from outside EU | **Conditional Access** — Named Locations + require MFA |
 | User needs read access to a storage account only | **Storage Blob Data Reader** role (RBAC) |
 | Audit which resources don't have required tags (no block) | **Azure Policy (Audit)** effect |
-| Auto-deploy a Log Analytics agent to all new VMs | **Azure Policy (DeployIfNotExists)** |
+| Install the monitoring agent on every new VM automatically | **Azure Policy (DeployIfNotExists)** — built-in initiative that installs the **Azure Monitor Agent** and associates a **Data Collection Rule** (the Log Analytics agent is retired) |
+| Stream resource logs to a third-party SIEM | **Diagnostic settings → Event Hubs** |
+| Keep the Activity log for 2 years for audit at the lowest cost | **Subscription diagnostic setting → Storage account** (+ lifecycle and immutability policies) |
+| Send logs from 300 storage accounts to one workspace, including new ones | **Azure Policy (DeployIfNotExists)** that creates the **diagnostic setting** on each resource |
+| Show auditors pass/fail for each PCI DSS control across all subscriptions | **Defender for Cloud regulatory compliance dashboard** + the PCI DSS built-in initiative (needs a paid Defender plan) |
+| Fix existing resources that are missing a required tag | **Modify** policy + **remediation task** |
+| Nobody, Owners included, may delete production databases | **Azure Policy (DenyAction)** or a **CanNotDelete** resource lock |
+| Sync users from two AD forests that can't be connected by a trust (merger) | **Microsoft Entra Cloud Sync** |
+| Partner engineers need an internal app, signing in with their own company accounts | **External ID B2B collaboration** (guest users) + Conditional Access |
+| New consumer app needs sign-up with email or Google accounts | **Microsoft Entra External ID** in an **external tenant** (Azure AD B2C no longer sells to new customers) |
 | User account flagged as compromised — force password reset | **Identity Protection** User Risk Policy → require password change on high risk |
 | Detect sign-in from Tor exit node and block automatically | **Identity Protection** Sign-in Risk Policy (Anonymous IP detection) + **Conditional Access** block on High risk |
 | Employee's leaked credential detected — what risk type? | **User risk** (not sign-in risk) — persists on account until remediated |
