@@ -65,7 +65,8 @@ graph TD
 
 ### Region Pairs
 
-- 🔗 Every region is **automatically paired** with another region ≥300 miles away in the same geography
+- 🔗 Many regions are **paired** with another region in the same geography, chosen by Microsoft
+- 🆕 Many **newer regions have no pair**. They rely on availability zones instead, for example Italy North, Poland Central, Spain Central, Austria East, Belgium Central, Denmark East, Israel Central, Qatar Central and Mexico Central
 - 🔄 During planned Azure maintenance, only **one region in a pair** is updated at a time
 - ⚡ During a widespread outage, **one region per pair is prioritised** for faster recovery
 - 📁 Some GRS storage automatically replicates to the **paired region**
@@ -80,7 +81,9 @@ graph TD
 | Sweden Central | Sweden South |
 | UK South | UK West |
 
-> **Exam Caveat ⚠️:** You cannot choose your own region pair — it is Microsoft-defined. If data sovereignty requires keeping data within a specific country, verify the pair is in the same country before choosing GRS.
+> **Exam Caveats ⚠️:**
+> - You cannot choose your own region pair — it is Microsoft-defined. If data sovereignty requires keeping data within a specific country, verify the pair is in the same country before choosing GRS
+> - In a region with **no pair**, services that replicate to the paired region (such as GRS storage) can't do so. Many services, such as Cosmos DB and Azure SQL failover groups, replicate to any region you choose, so design the multi-region setup yourself
 
 ---
 
@@ -88,7 +91,7 @@ graph TD
 
 ```mermaid
 graph TD
-    TENANT["🏢 Azure AD Tenant\n(Entra ID Directory)"]
+    TENANT["🏢 Microsoft Entra Tenant\n(identity directory)"]
     ROOT["⬛ Root Management Group\n(1 per tenant, auto-created)"]
     MG["📁 Management Groups\n(up to 6 levels deep, max 10,000 per tenant)"]
     SUB["💳 Subscriptions\n(billing + access control boundary)"]
@@ -148,15 +151,18 @@ graph LR
 
 **VM Managed Disk SKUs:**
 
-| Disk Type | Max IOPS | Latency | SLA |
-|-----------|---------|---------|-----|
-| **Standard HDD** | 500 IOPS | High | No SLA |
-| **Standard SSD** | 6,000 IOPS | Medium | ✅ 99.9% |
-| **Premium SSD** | 20,000 IOPS | Low | ✅ 99.9% |
-| **Premium SSD v2** | 80,000 IOPS | Very low | ✅ 99.9% |
-| **Ultra Disk** | 160,000 IOPS | Sub-ms | ✅ 99.9% |
+| Disk Type | Max IOPS | Latency | OS Disk? | Single-VM SLA |
+|-----------|---------|---------|----------|---------------|
+| **Standard HDD** | 2,000 (3,000 with performance plus) | High | ✅ (retiring September 8, 2028) | Lowest |
+| **Standard SSD** | 6,000 | Medium | ✅ | Lower |
+| **Premium SSD** | 20,000 | Low | ✅ | Highest (**99.9%**) |
+| **Premium SSD v2** | 80,000 | Very low | ❌ Data disks only | Highest, with a Premium SSD OS disk |
+| **Ultra Disk** | 400,000 | Sub-ms | ❌ Data disks only | Highest, with a Premium SSD OS disk |
 
-> **Exam Caveat ⚠️:** Ultra Disks require a compatible VM size **and** must be in the same Availability Zone as the VM. They cannot be used as OS disks.
+> **Exam Caveats ⚠️:**
+> - Every disk type gets a single-VM SLA, but the **highest** one (99.9%) needs a **Premium SSD OS disk** and Premium SSD, Premium SSD v2 or Ultra Disk data disks
+> - Ultra Disks require a compatible VM size **and** must be in the same Availability Zone as the VM. They can't be OS disks, don't support availability sets, and are LRS only
+> - Using **Standard HDD as an OS disk** retires on **September 8, 2028**. Move OS disks to Standard SSD or Premium SSD
 
 ### Azure App Service — Pricing Tiers
 
@@ -164,15 +170,15 @@ graph LR
 |------|-----------|-----------|-------|---------------|-----------------|-----|
 | **Free (F1)** | Shared | ❌ | 0 | ❌ | ❌ | No SLA |
 | **Shared (D1)** | Shared | ❌ | 0 | ✅ | ❌ | No SLA |
-| **Basic (B1–B3)** | Dedicated | Manual | 0 | ✅ | ❌ | **99.95%** |
-| **Standard (S1–S3)** | Dedicated | ✅ | 5 | ✅ | ❌ | **99.95%** |
-| **Premium (P0–P3v3)** | Dedicated | ✅ | 20 | ✅ | ✅ (Regional) | **99.95%** |
-| **Isolated (I1–I3v2)** | Dedicated ASE | ✅ | 20 | ✅ | ✅ (Dedicated VNet) | **99.95%** |
+| **Basic (B1–B3)** | Dedicated | Manual | 0 | ✅ | ✅ | **99.95%** |
+| **Standard (S1–S3)** | Dedicated | ✅ | 5 | ✅ | ✅ | **99.95%** |
+| **Premium (v2, v3, v4)** | Dedicated | ✅ | 20 | ✅ | ✅ | **99.95%** |
+| **Isolated v2** | Dedicated ASE | ✅ | 20 | ✅ | Not needed (the ASE runs inside your VNet) | **99.95%** |
 
 > **Exam Caveats ⚠️:**
 > - **Deployment slots** (staging/production swap) require **Standard** tier or above
-> - **VNET Integration** (outbound) requires **Premium** tier or above
-> - **App Service Environment (ASE / Isolated)** gives full VNet injection — use for regulated industries
+> - **VNet integration** (outbound) works from the **Basic** tier up. It only lets the app call into the VNet: for **inbound** private access, add a **private endpoint**
+> - **App Service Environment v3 (Isolated v2)** deploys the apps into your own VNet on dedicated infrastructure — use it for regulated industries or very large scale
 
 ---
 
@@ -209,7 +215,7 @@ graph LR
 > - Use **Application Gateway** for HTTP/HTTPS within a region with path-based routing or WAF
 > - Use **Azure Front Door** for global HTTP distribution across multiple regions with CDN and WAF
 > - Use **Traffic Manager** for DNS-based failover of non-HTTP workloads (or multi-region DNS routing)
-> - **Basic Load Balancer is being retired** — always use Standard for new designs
+> - The **Basic Load Balancer was retired on September 30, 2025** — use the Standard SKU
 
 ---
 

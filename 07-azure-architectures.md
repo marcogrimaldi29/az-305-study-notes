@@ -101,17 +101,17 @@ flowchart TD
 |----------|---------|-----|----------------|
 | Lift-and-shift VM workload | **Azure VMs** | 99.9%–99.99% | Full control; highest ops overhead |
 | Stateless web app / REST API | **App Service** | 99.95% | No OS access; slot-based deployments |
-| Event-driven, short-lived code | **Azure Functions** | 99.95% | Consumption: 5-min default, max 10 min |
+| Event-driven, short-lived code | **Azure Functions** | Depends on the plan | Flex Consumption recommended; Consumption: 5-min default, max 10 min |
 | Containerised apps, no K8s ops | **Container Apps** | 99.95% | No direct K8s API; Dapr/KEDA built-in |
-| Containerised apps, full K8s | **AKS** | 99.95%–99.99% | You manage node pools; direct API access |
+| Containerised apps, full K8s | **AKS** | 99.9%–99.95% (API server, Standard tier) | You manage node pools; direct API access |
 | One-off / burst containers | **Container Instances** | 99.9% | No orchestration; pay-per-second billing |
-| Parallel HPC / grid compute | **Azure Batch** | 99.9% | Job-queue model; low-priority VMs save cost |
+| Parallel HPC / grid compute | **Azure Batch** | 99.9% | Job-queue model; Spot VMs save cost |
 | VMware workloads unchanged | **Azure VMware Solution** | 99.9% | Dedicated bare-metal; premium cost |
 | Physical host isolation | **Azure Dedicated Host** | 99.9% | Regulatory / compliance single-tenant hardware |
 
 > **Exam Caveats ⚠️**
 > - ACA vs AKS: scenario says *"no K8s management"* → ACA; says *"custom admission webhooks / pod security"* → AKS.
-> - Functions Consumption has a **5-min default timeout (configurable to max 10 min)**. Premium plan removes the cap.
+> - Functions Consumption has a **5-min default timeout (configurable to max 10 min)**. Flex Consumption and Premium remove the cap. Linux apps on the Consumption plan must move to Flex Consumption by **September 30, 2028**.
 > - **Dedicated Host ≠ Isolated VM size**. Both give physical isolation but Dedicated Host is the exam answer for *"regulatory / compliance isolation"*.
 > - App Service **Isolated tier (ASE)** = single-tenant; exam uses it for VNet injection + compliance, not just scale.
 
@@ -300,7 +300,7 @@ flowchart TD
     Q1 -->|Structured relational| Q2{SQL Server\ncompatibility needed?}
     Q1 -->|Structured non-relational| Q3{Primary access\npattern?}
     Q1 -->|Unstructured files\nor blobs| Q4{Access frequency?}
-    Q1 -->|Analytics at scale| DW[Synapse Analytics\nMPP T-SQL Spark]
+    Q1 -->|Analytics at scale| DW[Microsoft Fabric or\nSynapse Analytics]
 
     Q2 -->|Near 100% compat\nSQL Agent CLR linked servers| SQL_MI[SQL Managed Instance\nClosest to on-prem SQL Server]
     Q2 -->|Fully managed PaaS\ncloud-native| SQL_DB[Azure SQL Database\nHyperscale elastic pools]
@@ -324,8 +324,8 @@ flowchart TD
 | New cloud-native relational app | **Azure SQL Database** | Serverless, Hyperscale, elastic pools, fully PaaS |
 | Global multi-region low-latency writes | **Cosmos DB** | Multi-master, tunable consistency, 99.999% SLA |
 | IoT / time-series telemetry ingest | **Cosmos DB** | High ingest rate, TTL, partitioned at scale |
-| Cheapest simple KV storage | **Table Storage** | No SLA on Basic tier; functional KV at minimum cost |
-| Analytics over petabytes | **Synapse Analytics** | MPP columnar engine, Spark, Synapse Link to Cosmos/SQL |
+| Cheapest simple KV storage | **Table Storage** | Same SLA as its storage account; move to Cosmos DB for Table when you need global distribution or guaranteed low latency |
+| Analytics over petabytes | **Microsoft Fabric** or **Synapse Analytics** | Lakehouse and warehouse engines with Spark. Fabric **mirroring** replicates Cosmos DB and Azure SQL in near real time, replacing Synapse Link for new projects |
 | Data lake with POSIX ACLs | **ADLS Gen2** | Blob + Hierarchical Namespace; folder-level permissions |
 | Shared file system for app lift-and-shift | **Azure Files** | SMB 3.0; Azure File Sync bridges on-prem and cloud |
 | Long-term backup or compliance archive | **Blob Archive** | Lowest GB price; rehydrate to Hot/Cool before read |
@@ -333,7 +333,7 @@ flowchart TD
 > **Exam Caveats ⚠️**
 > - **SQL MI vs SQL DB**: SQL MI is the answer for *"SQL Server Agent jobs / CLR assemblies / linked servers / near-zero migration"*. SQL DB is for greenfield PaaS.
 > - **Cosmos DB consistency levels** from strongest to weakest: Strong → Bounded Staleness → Session → Consistent Prefix → Eventual. Strong = highest latency + cost. Exam often tests *which level to choose given RTO/SLA constraints*.
-> - **ADLS Gen2** is just Azure Blob Storage with Hierarchical Namespace enabled — it is not a separate service. Enable HNS at account creation; you cannot convert an existing Blob account.
+> - **ADLS Gen2** is just Azure Blob Storage with Hierarchical Namespace enabled — it is not a separate service. Enable HNS at account creation, or **upgrade** an existing general-purpose v2 or Blob storage account to HNS (a one-way change).
 > - **Blob Archive tier** requires rehydration before reading: Standard priority = up to 15 hours; High priority = under 1 hour (higher cost).
 
 ---
@@ -483,7 +483,7 @@ graph TD
 | Immutable audit trail | **Azure Monitor** immutable storage + **Log Analytics** | Tamper-evident log retention; Sentinel for SIEM |
 | DORA ICT risk (EU 2025) | **Azure Site Recovery** + multi-region active-active | Contractual RTO/RPO per DORA Article 12 |
 | EU data residency | **EU paired regions** (West EU ↔ North EU) | GDPR Article 46; no data leaves EU boundary |
-| Payment gateway WAF | **Application Gateway WAF v2** + **Front Door** | OWASP 3.2 ruleset; DDoS Standard on VNet |
+| Payment gateway WAF | **Application Gateway WAF v2** + **Front Door** | OWASP 3.2 ruleset; DDoS Network Protection on the VNet |
 
 ---
 
@@ -532,7 +532,7 @@ graph TD
 > **Exam Caveats ⚠️**
 > - Exam may not say "HIPAA" — look for: *"patient data", "medical records", "PHI", "EHR", "clinical system"*.
 > - Microsoft BAA is a legal agreement, not a technical control. You still have to configure encryption, RBAC, and audit logs correctly.
-> - **Azure API for FHIR** (older service) vs **Health Data Services — FHIR service** (newer): exam currently references both; they are functionally equivalent for scenario purposes.
+> - **Azure API for FHIR is retired** (it remains in Azure Government only until October 29, 2027). For any new FHIR design, the answer is the **FHIR service in Azure Health Data Services**.
 
 ---
 
@@ -544,7 +544,7 @@ graph TD
 graph TD
     subgraph REG_G[Regulatory Layer]
         FED[FedRAMP Moderate and High]
-        DOD[DoD IL4 and IL5\nClassified workloads]
+        DOD[DoD IL4 and IL5\nControlled unclassified data]
         CJIS[CJIS\nCriminal justice data]
         NIS2[NIS2\nEU critical infrastructure]
         ITAR[ITAR\nDefence export-controlled data]
@@ -566,10 +566,11 @@ graph TD
 
 | Requirement | Service Choice | Why |
 |-------------|---------------|-----|
-| US Federal workloads (FedRAMP High) | **Azure Government** (USGov Virginia/Iowa) | Physically separated; US citizen personnel only |
-| DoD IL5 classified | **Azure Government Secret** | IL5 = classified National Security Systems |
+| US Federal workloads (FedRAMP High) | **Azure Government** (US Gov Arizona, Texas, Virginia) | Physically separated; US citizen personnel only |
+| DoD IL5 (controlled unclassified information, unclassified National Security Systems) | **Azure Government** (US Gov or US DoD regions) | Every Azure Government region is built for IL5; some services need extra isolation, such as customer-managed keys or Dedicated Host |
+| DoD IL6 (classified, up to Secret) | **Azure Government Secret** | Azure Government regions hold unclassified data only, up to IL5 |
 | Criminal justice (CJIS) | **Azure Government** + **CMK** + strict RBAC | FBI CJIS policy: audit, encryption, background checks required |
-| EU critical infrastructure (NIS2) | **Azure Policy** region lock + **DDoS Standard** | NIS2 requires incident reporting within 24 h / 72 h |
+| EU critical infrastructure (NIS2) | **Azure Policy** region lock + **DDoS Network Protection** | NIS2 requires incident reporting within 24 h / 72 h |
 | Block Microsoft operator access | **Customer Lockbox** + **Managed HSM** | Operator cannot decrypt without explicit customer approval |
 | Secure remote admin | **Azure Bastion** + **PIM** JIT | No public IPs on management VMs; time-limited elevation |
 | Compliance posture tracking | **Defender for Cloud** (FedRAMP dashboard) | Automated regulatory compliance scoring and evidence |
