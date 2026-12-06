@@ -75,13 +75,13 @@ pie title AZ-305 — Official Exam Domain Weights
 
 <div style="border:1px solid #1ab8e8; border-radius:8px; padding:1rem; background:#2d2f31;">
 <h3 style="margin-top:0;">🗄️ Domain 2 — Data Storage</h3>
-<p><strong>20–25%</strong> of exam. SQL family, Cosmos DB consistency, Blob tiers, ADLS Gen2, Synapse, ADF.</p>
+<p><strong>20–25%</strong> of exam. SQL family, Cosmos DB consistency, Blob tiers and protection, ADLS Gen2, Azure Files, Synapse, Microsoft Fabric, ADF.</p>
 <a href="./02-data-storage-solutions/" class="btn btn-outline fs-5">Read →</a>
 </div>
 
 <div style="border:1px solid #34a853; border-radius:8px; padding:1rem; background:#2d2f31;">
 <h3 style="margin-top:0;">🔄 Domain 3 — Business Continuity</h3>
-<p><strong>15–20%</strong> of exam. SLA math, HA patterns, Azure Backup, ASR, auto-failover groups.</p>
+<p><strong>15–20%</strong> of exam. SLA math, HA patterns, Azure Backup, ASR, failover groups.</p>
 <a href="./03-business-continuity/" class="btn btn-outline fs-5">Read →</a>
 </div>
 
@@ -146,7 +146,8 @@ flowchart LR
 |----------|------|
 | 🎓 Microsoft Certification Path | [AZ-305 Certification Path](https://learn.microsoft.com/en-us/credentials/certifications/azure-solutions-architect/) |
 | 📋 Skills Measured Guide | [Official Study Guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305) |
-| 🧪 Free Practice Assessment | [Practice Test](https://learn.microsoft.com/en-us/credentials/certifications/exams/az-305/practice/assessment?assessment-type=practice&assessmentId=15) |
+| 🧪 Free Practice Assessment | [Practice Test](https://aka.ms/AZ305-PA) |
+| 🎬 Exam Prep Video | [AZ-305 Exam Prep](https://aka.ms/AZ305-ExamPrep) |
 | 🏗️ Architecture Center | [Azure Architecture Center](https://learn.microsoft.com/en-us/azure/architecture/) |
 | 💶 EU Exam Booking | [Pearson VUE Microsoft](https://home.pearsonvue.com/microsoft) |
 
@@ -156,7 +157,7 @@ flowchart LR
 
 The site includes full-text search, Mermaid diagram rendering, and mobile-friendly navigation for on-the-go review. 
 
-These notes are designed to be a structured, exam-focused summary of the most important concepts and services baseds on the official **[Microsoft AZ-305 Study Guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305)** and its criteria.
+These notes are designed to be a structured, exam-focused summary of the most important concepts and services based on the official **[Microsoft AZ-305 Study Guide](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305)** and its criteria.
 
 Additional study notes maintained by me are also available for those pursuing Microsoft and Azure certifications at the following Landing Page:
 

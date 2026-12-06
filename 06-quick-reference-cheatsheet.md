@@ -54,7 +54,14 @@ pie title AZ-305 Domain Weight Distribution
 | Azure VM VMSS max instances (custom image) | **600** |
 | Azure Blob max block blob size | **190.7 TB** |
 | Azure Functions Consumption timeout | **5 min (max 10 min)** |
-| Soft delete retention | **14 days** |
+| Linux apps on the Functions Consumption plan retire | **September 30, 2028** (move to Flex Consumption) |
+| AKS kubenet retirement | **March 31, 2028** (move to Azure CNI Overlay) |
+| Basic Load Balancer retired | **September 30, 2025** |
+| New VNets have private subnets (no default outbound access) | API versions released after **March 31, 2026** |
+| NAT Gateway SNAT ports | **64,512 per public IP**, up to **16** public IPs |
+| Event Grid default delivery retry | **24 hours** or 30 attempts, then dead-letter or drop |
+| SQL Database Hyperscale max size | **128 TB** (100 TB per database in an elastic pool) |
+| Azure Backup soft delete retention | **14 days** default, configurable **14–180 days** (first 14 days free) |
 | Key Vault soft delete retention | **7–90 days** (default 90, set at creation) |
 | Key Vault key rotation minimum interval | **7 days** |
 | Key Vault certificate / secret near-expiry event | **30 days** before expiry |
@@ -73,24 +80,24 @@ graph LR
     end
     subgraph T4["✅ 99.99% — ~4.4 min downtime/month"]
         B1["Azure VM\n+ Avail. Zones"]
-        B2["Azure SQL DB\nAll tiers"]
+        B2["Azure SQL DB\nGP / BC"]
         B3["Azure Load Balancer\nStandard"]
         B4["Azure Front Door\nStd / Premium"]
         B5["Traffic Manager"]
-        B6["AKS Standard\n+ Avail. Zones"]
         B7["Azure Firewall"]
         B8["Storage RA-GRS\n(read SLA)"]
     end
     subgraph T3["🟡 99.95% — ~22 min downtime/month"]
         C1["App Service\nStd / Premium"]
         C2["Azure VM\n+ Avail. Set"]
-        C3["AKS Standard"]
+        C3["AKS Standard\n+ Avail. Zones"]
         C4["VPN Gateway\nActive-Active"]
         C5["ExpressRoute"]
     end
     subgraph T2["🟠 99.9% — ~43 min downtime/month"]
         D1["Azure VM\nSingle (Premium SSD)"]
         D2["Storage\nLRS / ZRS / GRS"]
+        D3["AKS Standard\n(API server)"]
     end
     subgraph T1["❌ No SLA"]
         E1["App Service Free/Shared"]
@@ -109,8 +116,8 @@ graph LR
 | **Azure Front Door** | Standard/Premium | **99.99%** | ~4.4 minutes |
 | **Traffic Manager** | — | **99.99%** | ~4.4 minutes |
 | **App Service** | Standard / Premium | **99.95%** | ~22 minutes |
-| **AKS** | Standard tier | **99.95%** | ~22 minutes |
-| **AKS** | Standard + Availability Zones | **99.99%** | ~4.4 minutes |
+| **AKS** (API server) | Standard tier | **99.9%** | ~43 minutes |
+| **AKS** (API server) | Standard + Availability Zones | **99.95%** | ~22 minutes |
 | **Azure Firewall** | — | **99.99%** | ~4.4 minutes |
 | **Azure VPN Gateway** | Active-active | **99.95%** | ~22 minutes |
 | **ExpressRoute** | — | **99.95%** | ~22 minutes |
@@ -121,6 +128,7 @@ graph LR
 | **AKS** | Free tier | **No SLA** | — |
 | **Azure Managed Redis** | HA disabled | **No SLA** | — |
 | **Azure Managed Redis** | HA enabled | **99.99%** | ~4.4 minutes |
+| **Azure Managed Redis** | HA + deployment across 3+ regions with 3+ AZs | **99.999%** | ~26 seconds |
 | **Cosmos DB** | Single region | **99.99%** | ~4.4 minutes |
 | **App Configuration** | Standard / Premium | **99.9%** | ~43 minutes |
 | **App Configuration** | Premium + geo-replication | **99.99%** | ~4.4 minutes |
@@ -139,9 +147,12 @@ graph LR
 | Standard T-SQL cloud workload, fully managed | **Azure SQL Database** |
 | Multiple DBs sharing compute resources flexibly | **Azure SQL Elastic Pool** |
 | Highest IOPS + readable secondary included | **SQL DB Business Critical tier** |
-| Up to 100 TB database storage | **SQL DB Hyperscale tier** |
-| Failover without changing connection string | **Auto-Failover Group** |
+| Up to 128 TB database storage | **SQL DB Hyperscale tier** |
+| Failover without changing connection string | **Failover group** (formerly auto-failover group) |
 | Existing Windows/SQL Server licence to reuse | **Azure Hybrid Benefit (vCore)** |
+| Intermittent, unpredictable usage; pay per second and pause when idle | **Serverless compute tier** (General Purpose or Hyperscale) |
+| Steady, predictable load | **Provisioned compute tier** |
+| Near-real-time analytics on Cosmos DB or Azure SQL data without ETL | **Microsoft Fabric mirroring** (replaces Synapse Link for new projects) |
 
 ### Compute Service Decision
 
@@ -153,8 +164,11 @@ graph LR
 | Production Kubernetes, enterprise scale | **Azure Kubernetes Service (AKS)** |
 | Serverless microservices with autoscaling | **Azure Container Apps** |
 | Event-triggered, short-running code | **Azure Functions** |
-| No cold start, VNet access for functions | **Azure Functions Premium Plan** |
-| HPC, batch processing, parallel scientific jobs | **Azure Batch** |
+| No cold start, VNet access for functions | **Azure Functions Premium Plan**, or **Flex Consumption** with always-ready instances |
+| Serverless functions with VNet access that scale to zero | **Azure Functions Flex Consumption** |
+| HPC, batch processing, parallel scientific jobs | **Azure Batch** (Spot VMs for interruptible work) |
+| Containerised task that runs on a schedule or per event | **Container Apps jobs** |
+| AKS networking for a new cluster | **Azure CNI Overlay** (kubenet retires March 31, 2028) |
 
 ### Messaging & Events Decision
 
@@ -166,6 +180,9 @@ graph LR
 | Simple high-volume queue, cheapest option | **Azure Storage Queue** |
 | High-throughput event streaming (Kafka-style) | **Azure Event Hubs** |
 | Trigger a function when a blob is created | **Azure Event Grid** |
+| Keep events the handler couldn't receive within Event Grid's retry period | **Event Grid dead-lettering** to a storage account |
+| API gateway in several regions, or self-hosted gateways on-premises | **API Management Premium** (classic) |
+| API gateway reaching private back ends, without classic Premium | **API Management Standard v2** (outbound VNet integration) |
 | Real-time stream analytics (IoT, logs) | **Azure Stream Analytics** |
 
 ### Networking Decision
@@ -179,6 +196,11 @@ graph LR
 | Global HTTP load balancing + CDN + WAF | **Azure Front Door** |
 | DNS-based failover, non-HTTP | **Traffic Manager** |
 | L4 TCP/UDP load balancing (regional) | **Azure Load Balancer Standard** |
+| L4 global load balancing behind one static anycast IP | **Cross-region Load Balancer** |
+| Insert a third-party appliance into the traffic path transparently | **Gateway Load Balancer** |
+| Outbound internet for VMs in private subnets, no SNAT exhaustion | **NAT Gateway** |
+| Lowest latency between VMs | **Proximity placement group** + **Accelerated Networking** |
+| ExpressRoute gateway is the bottleneck | **ExpressRoute FastPath** |
 | Central firewall with FQDN rules | **Azure Firewall** |
 | VM RDP/SSH without public IP | **Azure Bastion** |
 | PaaS service access from on-premises privately | **Private Endpoint** (not Service Endpoint) |
@@ -191,7 +213,7 @@ graph LR
 | 99.9% (VM) | Single VM + Premium SSD |
 | 99.95% (VMs) | **Availability Set** (2+ VMs, free) |
 | 99.99% (VMs) | **Availability Zones** (2+ VMs across zones) |
-| 99.99% (SQL) | Azure SQL DB (any tier) |
+| 99.99% (SQL) | Azure SQL DB General Purpose or Business Critical (Hyperscale needs HA replicas) |
 | 99.999% (DB) | **Cosmos DB multi-region write** |
 
 ### Secrets, Keys & Configuration Decision
@@ -226,6 +248,18 @@ graph LR
 | Replacement for Azure Blueprints | **Deployment stacks** + template specs |
 | Pipeline authenticates to Azure without a stored secret | **OIDC / workload identity federation** |
 
+### Migration Decision
+
+| Requirement | Service |
+|------------|---------|
+| Discover and assess on-premises servers, build a business case | **Azure Catalyst (formerly Azure Migrate)**: discovery and assessment |
+| Lift-and-shift VMware, Hyper-V or physical servers | **Azure Catalyst: Migration and modernization** |
+| SQL Server → SQL Managed Instance (including Business Critical), minimal downtime | **Managed Instance link** |
+| SQL Server → Azure SQL Database | **DMS**, offline only |
+| PostgreSQL → Azure Database for PostgreSQL | **Migration service in Azure Database for PostgreSQL** |
+| File shares at TB–PB scale, keep metadata, sync until cutover | **Azure Storage Mover** |
+| Offline transfer: under 40 TB / 40–480 TB / over 480 TB | **Data Box Disk** / **Data Box 120** / **Data Box 525** |
+
 ---
 
 ## 🪪 Entra ID Licence Requirements
@@ -245,6 +279,9 @@ graph LR
 | Device-based Conditional Access | ✅ | ✅ |
 | **MFA Registration Policy** | ❌ | ✅ |
 | Microsoft Entra Private Access | ❌ | ❌ *(separate licence, or Microsoft Entra Suite)* |
+| Lifecycle Workflows | ❌ | ❌ *(needs Entra ID Governance, or Microsoft Entra Suite)* |
+
+> Advanced Access Reviews and Entitlement Management features (machine-learning recommendations, inactive-user reviews, custom extensions, auto-assignment) need the **Entra ID Governance** add-on, which itself needs P1 or P2.
 
 ---
 
@@ -274,6 +311,7 @@ mindmap
       Service Endpoints DON'T\nwork for on-premises access
       VNet Peering is NOT transitive
       Functions Consumption\nhas NO VNet integration
+      New VNet subnets are\nprivate by default
     Storage
       Archive blobs CANNOT be\nread before rehydration
       LRS backup has NO\ncross-region restore
@@ -285,10 +323,10 @@ mindmap
     HA & DR
       Availability Sets DON'T\nprotect from DC failure
       Can't convert existing VM\nto AZ or AvSet
-      Basic LB is being retired
+      Basic LB was retired\non September 30, 2025
     SQL
       SQL DB has NO SQL Agent\n(use Elastic Jobs instead)
-      Auto-Failover Group\nfor same-endpoint failover
+      Failover group\nfor same-endpoint failover
       Hybrid Benefit only\nworks with vCore model
     Security & DevOps
       Managed HSM has NO\nsecrets or certificates
@@ -303,7 +341,13 @@ mindmap
 | VPN Gateway = private connection | VPN Gateway is **encrypted over public internet** — ExpressRoute is truly private |
 | Service Endpoints = on-prem PaaS access | Service Endpoints don't work from on-prem — use **Private Endpoints** |
 | VNet Peering is transitive | VNet Peering is **NOT transitive** — use Virtual WAN or route tables |
-| Functions Consumption has VNet integration | Consumption plan has **NO VNet integration** — use Premium plan |
+| Functions Consumption has VNet integration | Consumption plan has **NO VNet integration** — use Flex Consumption, Premium or Dedicated |
+| New VNets give VMs internet access by default | Subnets in new VNets are **private by default** (API versions after March 31, 2026) — add a **NAT Gateway** or another explicit method |
+| kubenet is fine for a new AKS cluster | kubenet **retires March 31, 2028** — use **Azure CNI Overlay** |
+| Ingress controllers need Azure CNI | Ingress works with **every** AKS network model |
+| Event Grid has no retries | Event Grid retries for **24 hours**, then dead-letters (if configured) or drops the event |
+| API Management Standard v2 can be injected into a VNet | Standard v2 has **outbound VNet integration** only. Injection needs **Premium** or **Premium v2** |
+| DMS can migrate SQL Server to Azure SQL Database online | DMS to Azure SQL Database is **offline only**. For minimal downtime, target SQL MI with **Managed Instance link** |
 | Archive blobs can be read immediately | Archive blobs must be **rehydrated** first (hours) |
 | LRS Backup supports cross-region restore | Cross-region restore requires **GRS** on the vault |
 | Tags inherit from resource groups | Tags do **NOT inherit** — use Azure Policy to enforce inheritance |
@@ -313,10 +357,11 @@ mindmap
 | Availability Sets protect against datacenter failure | AvSets only protect against **rack/hardware failure** — AZs for DC protection |
 | Can convert existing VM to use Availability Zones | You **cannot convert** an existing VM — must redeploy |
 | Azure SQL DB includes SQL Agent | Azure SQL DB does NOT have SQL Agent — use **Elastic Jobs** |
-| Active Geo-Replication supports SQL MI | Active Geo-Replication is **SQL DB only** — SQL MI uses Auto-Failover Groups |
+| Active Geo-Replication supports SQL MI | Active Geo-Replication is **SQL DB only** — SQL MI uses failover groups |
 | Azure Hybrid Benefit works with DTU model | Hybrid Benefit requires **vCore model** for SQL |
-| Basic Load Balancer = production ready | **Basic LB is deprecated/retiring** — always use Standard LB |
-| Hyperscale SQL has highest SLA | Hyperscale SLA is **99.9%** — lower than General Purpose/Business Critical at 99.99% |
+| Basic Load Balancer = production ready | **Basic LB was retired on September 30, 2025** — use Standard LB |
+| Hyperscale SQL has highest SLA | Hyperscale's SLA depends on its HA replicas (**99.9%–99.99%**). General Purpose and Business Critical give 99.99% |
+| Use Synapse Link for new Cosmos DB analytics | Synapse Link isn't offered for new projects. Use **Microsoft Fabric mirroring** |
 | Cosmos DB Strong consistency + multi-region write | Strong consistency is **not compatible** with multi-region write |
 | Key Vault access policies are the recommended model | **Azure RBAC** is recommended, and it's the default for new vaults from API version 2026-02-01 |
 | Contributor on a key vault can read its secrets | Under Azure RBAC, control-plane roles grant **no data access**. Assign a data-plane role such as Key Vault Secrets User |
@@ -342,6 +387,9 @@ mindmap
 - [ ] Management Group hierarchy design patterns
 - [ ] Azure Policy effects (Deny vs Audit vs DeployIfNotExists vs Modify)
 - [ ] Azure Monitor architecture — metrics vs logs vs alerts
+- [ ] Routing logs — diagnostic settings destinations, Azure Monitor Agent + data collection rules, Event Hubs to a third-party SIEM
+- [ ] External identities — B2B collaboration vs Microsoft Entra External ID (Azure AD B2C closed to new customers)
+- [ ] Compliance — Policy initiatives, remediation, exemptions, Defender for Cloud regulatory compliance
 - [ ] Log Analytics Workspace — single vs multiple workspace decisions
 - [ ] Application Insights — workspace-based vs classic, auto vs SDK instrumentation
 - [ ] Microsoft Sentinel — SIEM vs Azure Monitor, Log Analytics dependency
@@ -354,15 +402,20 @@ mindmap
 ### Domain 2 — Data Storage (20–25%)
 - [ ] Azure SQL DB vs SQL Managed Instance vs SQL on VM decision tree
 - [ ] SQL DB tiers: General Purpose vs Business Critical vs Hyperscale
-- [ ] Active Geo-Replication vs Auto-Failover Groups
+- [ ] Provisioned vs serverless compute tier; elastic pools, read scale-out, Hyperscale replicas
+- [ ] Relational data protection — TDE, Always Encrypted, Dynamic Data Masking, auditing, Defender for SQL
+- [ ] Active Geo-Replication vs failover groups
 - [ ] Cosmos DB APIs — when to use each
 - [ ] Cosmos DB consistency levels — all 5 levels
 - [ ] Cosmos DB partition key design principles
 - [ ] Blob storage tiers (Hot/Cool/Cold/Archive) and minimum durations
 - [ ] Storage redundancy options (LRS/ZRS/GRS/RA-GRS/GZRS/RA-GZRS)
-- [ ] ADLS Gen2 = Blob + hierarchical namespace (cannot be disabled)
+- [ ] ADLS Gen2 = Blob + hierarchical namespace (existing accounts can be upgraded; it can't be turned off)
+- [ ] Storage account types (Standard GPv2 vs Premium block blob / file share / page blob), Azure Files vs Azure NetApp Files
+- [ ] Blob data protection — soft delete, versioning, point-in-time restore, immutable storage
 - [ ] Private Endpoints vs Service Endpoints for storage
 - [ ] Azure Synapse — Dedicated SQL Pool vs Serverless SQL Pool vs Spark
+- [ ] Microsoft Fabric — OneLake and mirroring (replaces Synapse Link for new projects)
 
 ### Domain 3 — Business Continuity (15–20%)
 - [ ] RPO vs RTO definitions and exam application
@@ -370,35 +423,43 @@ mindmap
 - [ ] Availability Set vs Availability Zones — protection level and SLA
 - [ ] Azure Backup vault types — Recovery Services vs Backup Vault
 - [ ] Backup redundancy for cross-region restore (must use GRS)
-- [ ] Soft Delete — 14 days, VM soft delete is always-on
+- [ ] Soft delete — on by default, 14 days (configurable 14–180); always-on is an optional, irreversible setting
+- [ ] Backup and recovery for databases (PITR, LTR, geo-restore) and for blobs and Azure Files (operational vs vaulted)
+- [ ] Choosing a recovery solution by RPO and RTO
 - [ ] ASR — supported scenarios, RPO < 30 sec, Test Failover concept
-- [ ] Auto-Failover Groups — same endpoint listener, < 30 sec RTO
+- [ ] Failover groups — same listener endpoint, RTO typically under 60 seconds with the customer-managed policy
 
 ### Domain 4 — Infrastructure Solutions (30–35%)
 - [ ] Compute decision tree — VM, App Service, ACI, AKS, Functions, Container Apps
-- [ ] Azure Functions hosting plans — Consumption vs Premium vs Dedicated
-- [ ] AKS network plugins — Kubenet vs Azure CNI
+- [ ] Azure Functions hosting plans — Flex Consumption vs Consumption vs Premium vs Dedicated
+- [ ] AKS networking — Azure CNI Overlay vs Pod Subnet (kubenet retiring)
 - [ ] AKS SLAs — Free vs Standard vs Standard + AZs
-- [ ] VMSS — Uniform vs Flexible orchestration
+- [ ] VMSS — Uniform vs Flexible orchestration; Spot, reservations, savings plan, Dedicated Host
+- [ ] Container Apps vs AKS vs Container Instances; batch with Azure Batch, Container Apps jobs, Durable Functions
 - [ ] Service Bus vs Storage Queue vs Event Hubs vs Event Grid
-- [ ] API Management SKU tiers and feature gates
+- [ ] API Management tiers, including the v2 tiers, and their networking
 - [ ] Azure Managed Redis tiers (Memory Optimized / Balanced / Compute Optimized / Flash Optimized) — SLA depends on HA enabled, not tier; all tiers support geo-replication and persistence
-- [ ] Migration 6 Rs — Rehost, Replatform, Refactor, Rebuild, Replace, Retire
-- [ ] Azure Migrate workflow — discovery → assessment → replicate → test → migrate
+- [ ] CAF migration — rationalize (retire, retain, replace, migrate), then rehost, replatform, refactor, rearchitect or rebuild; waves and rollback plans
+- [ ] Azure Catalyst (formerly Azure Migrate) workflow — discovery → assessment → replicate → test → migrate
+- [ ] Database migration — Managed Instance link vs LRS vs DMS (online vs offline)
+- [ ] Unstructured data migration — AzCopy vs Storage Mover vs Data Box family
+- [ ] Internet connectivity — NAT Gateway, default outbound access, Front Door / App Gateway inbound
+- [ ] Network performance — Accelerated Networking, proximity placement groups, ExpressRoute FastPath
+- [ ] Load balancing — Front Door vs Traffic Manager vs App Gateway vs Load Balancer (regional, cross-region, gateway)
 - [ ] VPN Gateway vs ExpressRoute — encrypted internet vs private circuit
 - [ ] Azure Firewall vs NSG — L7 FQDN vs L4 IP/port
 - [ ] Hub-and-spoke topology — what goes in the hub, UDRs for spoke routing
 - [ ] Private Endpoints vs Service Endpoints — on-prem access requirement
 - [ ] Azure Bastion — RDP/SSH without public IPs
-- [ ] DDoS Protection tiers — Network Protection Standard for advanced analytics
+- [ ] DDoS Protection tiers — Network Protection (per VNet, with rapid response) vs IP Protection (per public IP)
 - [ ] App Configuration vs app settings vs Key Vault — feature flags, snapshots, tiers
 - [ ] Template specs vs deployment stacks (Azure Blueprints is retiring)
 - [ ] GitHub Actions vs Azure Pipelines — OIDC / workload identity federation, environments
 
 ### Domain cross-cutting
 - [ ] Well-Architected Framework — all 5 pillars and key patterns per pillar
-- [ ] CAF stages — Strategy, Plan, Ready, Adopt, Govern, Manage
-- [ ] Azure Landing Zone concept and components
+- [ ] CAF foundation — Strategy, Planning, Architecture (Ready), Governance, Security, Management — plus adoption scenarios (Migration, Modernization, Cloud-native, AI)
+- [ ] Azure landing zones — platform vs workload landing zones, Corp vs Online management groups
 - [ ] Circuit Breaker and Bulkhead reliability patterns
 - [ ] Bicep (Azure-only IaC) vs Terraform (multi-cloud IaC)
 
