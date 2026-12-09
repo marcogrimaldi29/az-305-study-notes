@@ -52,6 +52,7 @@ Every report fits one of the five types in the issue template:
 - **The text as the notes have it**, quoted, so it can be found even if the page has moved on
 - **An official source** for any content change. Microsoft Learn is best. A report without one may take longer, because every change has to be checked against the documentation before it goes in
 - **For bugs and device issues:** the steps to reproduce it, what you expected and what happened instead, the device, operating system and browser, and a screenshot if it shows the problem
+- **For an accessibility barrier:** any assistive technology you use, too, and start the title with "Accessibility:". The [accessibility statement](ACCESSIBILITY.md) lists what helps most
 - **Your proposed wording**, if you have it. With pull requests turned off, this is the closest thing to suggesting an edit directly
 
 ## 🚫 Out of Scope
