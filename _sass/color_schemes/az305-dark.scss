@@ -1,0 +1,7 @@
+// AZ-305 dark scheme: Just the Docs' dark scheme with the repo's blue as the
+// link colour. The theme's $blue-000 (#2c84fa) is 4.1:1 on the page, so the
+// skip link and search results fell short of 4.5:1. #8ab4f8 is 7.1:1 on the
+// page and 7.9:1 on the sidebar (WCAG 1.4.3).
+@import "./color_schemes/dark";
+
+$link-color: #8ab4f8;
