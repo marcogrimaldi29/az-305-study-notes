@@ -52,6 +52,8 @@ I fixed all of them. For the second pass, I applied the fixes to all nine live p
 - No diagram label is smaller than 12 pixels.
 - Every box that scrolls sideways takes focus and has its own name.
 
+Once the fixes were published, I checked all nine pages again on the live site at both widths, and with search showing results, with the same result.
+
 Automated tools catch only part of what matters, so treat this as a self-assessment, not a guarantee.
 
 ## 💻 Supported Environments
