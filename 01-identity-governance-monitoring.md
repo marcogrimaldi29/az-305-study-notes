@@ -273,7 +273,7 @@ flowchart TD
     Q1 -->|"No — consumers or\nbusiness customers\nof your app"| EXT["🛒 External tenant\nCustomer identity (CIAM)\nSign-up / sign-in user flows"]
 ```
 
-| | Workforce tenant (B2B) | External tenant (customer identity) |
+| <span class="sr-only">Feature</span> | Workforce tenant (B2B) | External tenant (customer identity) |
 |---|---|---|
 | Who signs in | Partners, contractors, vendors | Consumers and business customers of your apps |
 | Where they live | **Guest users** in your own Entra ID tenant | Accounts in a **separate tenant** dedicated to your customer-facing apps |
