@@ -308,7 +308,3 @@ flowchart LR
 | "What changed on this resource before the outage?" | **Change Analysis** in Azure Resource Graph |
 | Detect poor security configurations across Azure | **Defender for Cloud — Secure Score** |
 | Monitor all Azure operations for audit trail | **Activity Log** (extend with Log Analytics for >90 days) |
-
----
-
-[← 04 - Infrastructure Solutions](/az-305-study-notes/04-infrastructure-solutions/) | [06 - Quick Reference Cheatsheet →](/az-305-study-notes/06-quick-reference-cheatsheet/)

@@ -462,8 +462,3 @@ mindmap
 - [ ] Azure landing zones — platform vs workload landing zones, Corp vs Online management groups
 - [ ] Circuit Breaker and Bulkhead reliability patterns
 - [ ] Bicep (Azure-only IaC) vs Terraform (multi-cloud IaC)
-
----
-
-[← 05 - Well-Architected Framework](/az-305-study-notes/05-well-architected-framework/) | [07 — Azure Architectures →](/az-305-study-notes/07-azure-architectures/)
-

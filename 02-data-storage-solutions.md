@@ -552,7 +552,3 @@ graph TD
 | High-throughput event ingestion (millions/sec) | **Azure Event Hubs** |
 | Need 99.999% read **and write** availability for a database | **Cosmos DB with multi-region writes** |
 | SQL workload cost reduction with existing Windows licence | **Azure Hybrid Benefit** (vCore model) |
-
----
-
-[← 01 - Identity, Governance & Monitoring](/az-305-study-notes/01-identity-governance-monitoring/) | [03 - Business Continuity →](/az-305-study-notes/03-business-continuity/)

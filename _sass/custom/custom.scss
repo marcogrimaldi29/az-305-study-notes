@@ -139,9 +139,72 @@ body .main-content a.back-to-top:hover {
   transform:       translateY(-1px);
 }
 
-// 2.4.7 / 1.4.11: a solid outline in the link colour, so keyboard focus
-// on the button is clearly visible.
-body .main-content a.back-to-top:focus-visible {
+// ── Section 10: Previous / next page ──────────────────────────────────
+// Rendered by _includes/page_nav.html at the top of the footer: two buttons
+// in the Back to top style, side by side, stacking on narrow screens. On
+// #1e2433 the #8ab4f8 label is 7.4:1 and the #e2e8f0 title is 12.6:1.
+body .main-content .page-nav {
+  display:   flex;
+  flex-wrap: wrap;
+  gap:       0.75rem;
+  margin:    0 0 0.75rem;
+}
+
+body .main-content a.page-nav-link {
+  display:         flex;
+  flex:            1 1 14rem;
+  flex-direction:  column;
+  justify-content: center;
+  gap:             0.125rem;
+  min-height:      3.25rem;
+  padding:         0.5rem 0.875rem;
+  background:      #1e2433;
+  border:          1px solid #2f3a52;
+  border-radius:   0.4rem;
+  color:           #e2e8f0;
+  text-decoration: none;
+  transition:      border-color 0.15s, transform 0.15s;
+}
+
+body .main-content a.page-nav-link:hover {
+  border-color:    #8ab4f8;
+  color:           #e2e8f0;
+  text-decoration: none;
+  transform:       translateY(-1px);
+}
+
+body .main-content a.page-nav-next {
+  align-items: flex-end;
+  text-align:  right;
+}
+
+// On its own (the home page has no previous page), Next keeps to the right
+// half instead of stretching across.
+body .main-content a.page-nav-next:only-child {
+  flex:        0 1 calc(50% - 0.375rem);
+  min-width:   min(100%, 14rem);
+  margin-left: auto;
+}
+
+body .main-content .page-nav-label {
+  color:          #8ab4f8;
+  font-size:      0.8125rem;
+  font-weight:    600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+body .main-content .page-nav-title {
+  font-size:   0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+// 2.4.7 / 1.4.11: a solid outline in the link colour, so keyboard focus on
+// the Back to top and previous / next buttons is clearly visible (7.1:1 on
+// the #27262b page).
+body .main-content a.back-to-top:focus-visible,
+body .main-content a.page-nav-link:focus-visible {
   outline:        2px solid #8ab4f8;
   outline-offset: 2px;
 }

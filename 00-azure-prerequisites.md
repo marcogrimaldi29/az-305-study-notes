@@ -284,7 +284,3 @@ graph TD
 - 🔑 Role assignments **inherit downward** — assign at the highest appropriate scope
 - 🛡️ **Principle of least privilege** — grant only what is needed at the narrowest scope
 - 👥 Always assign roles to **groups**, not individual users (easier to manage at scale)
-
----
-
-[← Back to Home](/az-305-study-notes/) | [01 — Identity, Governance & Monitoring →](/az-305-study-notes/01-identity-governance-monitoring/)
