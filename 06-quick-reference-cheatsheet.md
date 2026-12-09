@@ -368,7 +368,7 @@ mindmap
 | Managed HSM can hold secrets and certificates | Managed HSM stores **keys only** |
 | Purge protection can be switched off later | Purge protection is **irreversible** once enabled |
 | Azure Cloud HSM can hold PaaS customer-managed keys | Cloud HSM is **IaaS only**. Use **Managed HSM** for PaaS CMKs |
-| application proxy can publish RDP and SMB | application proxy publishes **web apps only**. Use **Entra Private Access** for any TCP/UDP |
+| Application proxy can publish RDP and SMB | Application proxy publishes **web apps only**. Use **Entra Private Access** for any TCP/UDP |
 | Owner on an Arc-enabled server can sign in to it | Sign-in needs **Virtual Machine Administrator Login** or **User Login** |
 | Secrets can live in App Configuration | Store a **Key Vault reference** there, and keep the secret in Key Vault |
 | Template specs protect what they deploy | Template specs only **store** templates. **Deployment stacks** add lifecycle and deny settings |
