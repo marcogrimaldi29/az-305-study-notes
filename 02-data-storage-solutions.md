@@ -144,7 +144,7 @@ graph LR
 
 > 📋 **Study guide skill:** *Recommend a database service tier and compute tier.* The **service tier** (General Purpose, Business Critical, Hyperscale) sets the storage architecture and HA design. The **compute tier** sets how you pay for vCores.
 
-| | **Provisioned** | **Serverless** |
+| <span class="sr-only">Feature</span> | **Provisioned** | **Serverless** |
 |---|---|---|
 | Purchasing model | DTU or vCore | **vCore only** |
 | Service tiers | All | **General Purpose** and **Hyperscale** |
@@ -385,7 +385,7 @@ flowchart TD
 
 > 📋 **Study guide skill:** *Recommend a solution for storing unstructured data.* Both are managed file shares. Azure Files covers general-purpose shares; Azure NetApp Files is for enterprise NAS workloads that need very high throughput and low latency.
 
-| | **Azure Files** | **Azure NetApp Files** |
+| <span class="sr-only">Feature</span> | **Azure Files** | **Azure NetApp Files** |
 |---|---|---|
 | Protocols | SMB; NFS 4.1 on SSD (NFS on HDD is in preview) | NFS 3 and 4.1, SMB, dual-protocol |
 | Performance options | **SSD** (premium) or **HDD** (standard) | Standard, Premium, Ultra, and **Flexible** (throughput set separately from capacity) |

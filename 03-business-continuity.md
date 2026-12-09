@@ -396,7 +396,7 @@ graph LR
 
 **Azure Blob backup (Backup vault):**
 
-| | Operational Backup | Vaulted Backup |
+| <span class="sr-only">Feature</span> | Operational Backup | Vaulted Backup |
 |---|-------------------|----------------|
 | Where the data lives | In the source storage account (uses point-in-time restore, versioning, soft delete and change feed) | **Copied to the Backup vault** |
 | Maximum retention | 360 days | 10 years |
@@ -406,7 +406,7 @@ graph LR
 
 **Azure Files backup (Recovery Services vault):**
 
-| | Snapshot Tier | Vault-Standard Tier |
+| <span class="sr-only">Feature</span> | Snapshot Tier | Vault-Standard Tier |
 |---|---------------|---------------------|
 | Where the data lives | **Share snapshots** in the storage account (max 200 per share) | **Copied to the Recovery Services vault** |
 | Restore options | Whole share or individual files and folders | Whole share |

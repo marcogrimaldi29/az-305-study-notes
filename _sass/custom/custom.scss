@@ -163,3 +163,38 @@ body .main-content a.back-to-top:focus-visible {
 table          { font-size: 0.875rem; }
 th             { white-space: nowrap; }
 pre.highlight  { border-radius: 0.4rem; }
+
+
+// ══════════════════════════════════════════════════════════════════════
+// ACCESSIBILITY FIXES (axe-core WCAG 2.2 AA check, December 2026)
+// Ported from DP-700 Study Notes. Plain colours only: theme variables
+// aren't available in this file.
+// ══════════════════════════════════════════════════════════════════════
+
+// 1.4.3: footer credit line (was #5c5962, 2.2:1; now 5.8:1 on #27262b).
+body .site-credit {
+  color: #a3a0a8;
+}
+
+// 2.4.7 / 1.4.11: the theme marks focused buttons only with a 25% blue glow
+// (about 1.3:1). A solid outline in the link colour is 7.1:1 on the page.
+.btn:focus-visible {
+  outline:        2px solid #8ab4f8;
+  outline-offset: 2px;
+}
+
+// Regions that scroll sideways are made focusable by the script in
+// head_custom.html, so they need a visible focus indicator too.
+[data-a11y-scroll]:focus-visible {
+  outline:        2px solid #8ab4f8;
+  outline-offset: 2px;
+}
+
+// 2.4.3: below 50rem the theme draws the sidebar credit at the bottom of the
+// page while it stays fourth in the Tab order, so it's hidden there. Just
+// the Docs is still credited in the page footer.
+@media (max-width: 49.99rem) {
+  .side-bar .site-footer {
+    display: none;
+  }
+}
