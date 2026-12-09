@@ -480,8 +480,8 @@ flowchart TD
 | Licence | **Entra ID P1 or P2** | **Microsoft Entra Private Access** (also in **Microsoft Entra Suite**) | Core Arc features at no extra cost. Add-on services are billed |
 
 > **Exam Caveats ⚠️:**
-> - **application proxy and Private Access share one connector**, the Microsoft Entra private network connector (formerly the application proxy connector). It makes outbound connections only, so you open no inbound firewall ports. Put at least **two connectors** in each connector group for high availability
-> - **application proxy is for remote users** and publishes web apps only. It isn't meant for users on the corporate network. For RDP, SMB or other non-HTTP protocols, the answer is **Private Access**
+> - **Application proxy and Private Access share one connector**, the Microsoft Entra private network connector (formerly the application proxy connector). It makes outbound connections only, so you open no inbound firewall ports. Put at least **two connectors** in each connector group for high availability
+> - **Application proxy is for remote users** and publishes web apps only. It isn't meant for users on the corporate network. For RDP, SMB or other non-HTTP protocols, the answer is **Private Access**
 > - Microsoft recommends starting with **Quick Access** to replace the VPN, then moving to **per-app access** for segmentation
 > - **Owner or Contributor on an Arc-enabled server doesn't let you sign in to it.** You need Virtual Machine Administrator Login or Virtual Machine User Login
 > - Entra ID sign-in to Arc-enabled **Windows** servers needs Windows Server 2025 (or Windows 11 24H2) and **Entra-joins** the machine, so it's not for servers joined to on-premises AD DS. **Linux** servers use SSH with the `AADSSHLoginForLinux` extension
