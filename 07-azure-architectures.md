@@ -692,8 +692,3 @@ Defender for Cloud provides built-in regulatory compliance dashboards that conti
 > - **Customer Lockbox** is the exam answer when the scenario says *"prevent Microsoft support from accessing our data without approval"*.
 > - **Data residency ≠ data sovereignty**: Residency = data stored in a specific region. Sovereignty = legal right to control access regardless of where stored. Both constraints may apply at the same time.
 > - The **DORA** regulation (EU 2025) applies to financial entities and their ICT third-party providers. Azure is a regulated DORA third-party; Microsoft publishes DORA-specific documentation and contractual commitments.
-
----
-
-[← 06 - Quick Reference Cheatsheet](/az-305-study-notes/06-quick-reference-cheatsheet/) | [Back to Home →](/az-305-study-notes/)
-

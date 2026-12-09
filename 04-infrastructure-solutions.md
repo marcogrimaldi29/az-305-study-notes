@@ -874,7 +874,3 @@ flowchart TD
 | DDoS protection with analytics and response team | **Azure DDoS Network Protection** |
 | Connect multiple Azure regions with any-to-any routing | **Azure Virtual WAN (Standard)** |
 | Storage account access from on-premises via VPN | **Private Endpoint** for Storage (not Service Endpoint) |
-
----
-
-[← 03 - Business Continuity](/az-305-study-notes/03-business-continuity/) | [05 - Well-Architected Framework →](/az-305-study-notes/05-well-architected-framework/)

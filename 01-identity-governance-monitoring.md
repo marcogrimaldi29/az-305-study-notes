@@ -1047,7 +1047,3 @@ flowchart TD
 | Remote users need an on-premises web app with Kerberos SSO, no VPN | **Microsoft Entra application proxy** + Kerberos constrained delegation |
 | Replace the VPN for RDP and SMB access to on-premises servers | **Microsoft Entra Private Access** (Quick Access first, then per-app access) |
 | Admins sign in to on-premises servers with Entra ID accounts, controlled by Azure RBAC | **Azure Arc-enabled servers** + Virtual Machine Administrator/User Login roles |
-
----
-
-[← 00 - Azure Prerequisites](/az-305-study-notes/00-azure-prerequisites/) | [02 - Data Storage Solutions →](/az-305-study-notes/02-data-storage-solutions/)

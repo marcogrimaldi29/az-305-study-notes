@@ -550,7 +550,3 @@ graph TD
 
     L1 --> L2 --> L3 --> L4 --> L5
 ```
-
----
-
-[← 02 - Data Storage Solutions](/az-305-study-notes/02-data-storage-solutions/) | [04 - Infrastructure Solutions →](/az-305-study-notes/04-infrastructure-solutions/)
