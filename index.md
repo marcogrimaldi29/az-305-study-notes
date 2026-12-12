@@ -13,8 +13,8 @@ mermaid: true
 **Microsoft Azure Solutions Architect Expert**
 {: .fs-5 .fw-300 }
 
-[Start Studying →](/az-305-study-notes/00-azure-prerequisites){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
-[View on GitHub](https://github.com/marcogrimaldi29/az-305-study-notes){: .btn .fs-5 .mb-4 .mb-md-0 target="_blank" }
+[Start Studying →](/az-305-study-notes/00-azure-prerequisites){: .btn .home-btn .home-btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
+[View on GitHub](https://github.com/marcogrimaldi29/az-305-study-notes){: .btn .home-btn .fs-5 .mb-4 .mb-md-0 target="_blank" }
 
 ---
 
@@ -64,48 +64,48 @@ pie title AZ-305 — Official Exam Domain Weights
 <div style="border:1px solid #5f6368; border-radius:8px; padding:1rem; background:#2d2f31;">
 <h3 style="margin-top:0;">📘 Prerequisites</h3>
 <p>Core Azure architecture: regions, availability zones, VNets, compute, storage, and identity fundamentals.</p>
-<a href="./00-azure-prerequisites/" class="btn btn-outline fs-5">Read →</a>
+<a href="./00-azure-prerequisites/" class="btn home-btn fs-5">Read →</a>
 </div>
 
 <div style="border:1px solid #1a73e8; border-radius:8px; padding:1rem; background:#2d2f31;">
 <h3 style="margin-top:0;">🔐 Domain 1 — Identity & Governance</h3>
 <p><strong>25–30%</strong> of exam. Entra ID, RBAC, Key Vault, on-premises access, PIM, Conditional Access, Azure Policy, Azure Monitor, Sentinel.</p>
-<a href="./01-identity-governance-monitoring/" class="btn btn-outline fs-5">Read →</a>
+<a href="./01-identity-governance-monitoring/" class="btn home-btn fs-5">Read →</a>
 </div>
 
 <div style="border:1px solid #1ab8e8; border-radius:8px; padding:1rem; background:#2d2f31;">
 <h3 style="margin-top:0;">🗄️ Domain 2 — Data Storage</h3>
 <p><strong>20–25%</strong> of exam. SQL family, Cosmos DB consistency, Blob tiers and protection, ADLS Gen2, Azure Files, Synapse, Microsoft Fabric, ADF.</p>
-<a href="./02-data-storage-solutions/" class="btn btn-outline fs-5">Read →</a>
+<a href="./02-data-storage-solutions/" class="btn home-btn fs-5">Read →</a>
 </div>
 
 <div style="border:1px solid #34a853; border-radius:8px; padding:1rem; background:#2d2f31;">
 <h3 style="margin-top:0;">🔄 Domain 3 — Business Continuity</h3>
 <p><strong>15–20%</strong> of exam. SLA math, HA patterns, Azure Backup, ASR, failover groups.</p>
-<a href="./03-business-continuity/" class="btn btn-outline fs-5">Read →</a>
+<a href="./03-business-continuity/" class="btn home-btn fs-5">Read →</a>
 </div>
 
 <div style="border:1px solid #eadb35; border-radius:8px; padding:1rem; background:#2d2f31;">
 <h3 style="margin-top:0;">🏗️ Domain 4 — Infrastructure</h3>
 <p><strong>30–35%</strong> of exam — heaviest domain. Compute, networking, migrations, messaging, API Management, App Configuration, IaC & CI/CD.</p>
-<a href="./04-infrastructure-solutions/" class="btn btn-outline fs-5">Read →</a>
+<a href="./04-infrastructure-solutions/" class="btn home-btn fs-5">Read →</a>
 </div>
 
 <div style="border:1px solid #f43d00; border-radius:8px; padding:1rem; background:#2d2f31;">
 <h3 style="margin-top:0;">🏛️ Well-Architected & CAF</h3>
 <p>WAF 5 pillars (Reliability, Security, Cost, Ops, Performance) + Cloud Adoption Framework lifecycle.</p>
-<a href="./05-well-architected-framework/" class="btn btn-outline fs-5">Read →</a>
+<a href="./05-well-architected-framework/" class="btn home-btn fs-5">Read →</a>
 </div>
 
 <div style="border:1px solid #bc4753; border-radius:8px; padding:1rem; background:#2d2f31;">
 <h3 style="margin-top:0;">⚡ Quick Reference Cheatsheet</h3>
 <p>Key numbers, SLA tables, decision matrices, EU pricing, exam traps, and pre-exam checklist.</p>
-<a href="./06-quick-reference-cheatsheet/" class="btn btn-outline fs-5">Read →</a>
+<a href="./06-quick-reference-cheatsheet/" class="btn home-btn fs-5">Read →</a>
 </div>
 <div style="border:1px solid #c900d4; border-radius:8px; padding:1rem; background:#2d2f31;">
 <h3 style="margin-top:0;">🏗️ Azure Architectures (AAC)</h3>
 <p>Architecture choices by type (compute, messaging, routing, data, security) and compliance implications for financial services, healthcare, government, retail, energy, and manufacturing.</p>
-<a href="./07-azure-architectures/" class="btn btn-outline fs-5">Read →</a>
+<a href="./07-azure-architectures/" class="btn home-btn fs-5">Read →</a>
 </div>
 
 </div>
@@ -194,6 +194,6 @@ This site uses **[Umami](https://umami.is/)** for privacy-friendly analytics.
 
 The **[Just the Docs](https://github.com/just-the-docs/just-the-docs)** theme is used for a clean, documentation-style layout. Licensed under [MIT](https://opensource.org/license/MIT).
 
-Created with the help of AI. Model used: **[Claude Sonnet 4.6](https://www.anthropic.com/news/claude-sonnet-4-6)**. The content has been reviewed and edited by the author for accuracy and clarity, but may contain errors. Always verify against the latest [Microsoft documentation](https://learn.microsoft.com/en-us/azure/).
+Created with the help of AI. Models used: several versions of **[Claude Sonnet](https://www.anthropic.com/claude/sonnet)** and **[Claude Opus](https://www.anthropic.com/claude/opus)**. The content has been reviewed and edited by the author for accuracy and clarity, but may contain errors. Always verify against the latest [Microsoft documentation](https://learn.microsoft.com/en-us/azure/).
 
 > *Not affiliated with or endorsed by Microsoft.*

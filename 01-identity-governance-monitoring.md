@@ -9,7 +9,8 @@ mermaid: true
 
 # 01 — Design Identity, Governance & Monitoring Solutions
 > **Official Exam Weight: 25–30%**
-> 📁 [← Back to Home](/az-305-study-notes/)
+
+[← Back to Home](/az-305-study-notes/){: .back-to-home }
 
 ---
 

@@ -9,7 +9,8 @@ mermaid: true
 
 # 04 — Design Infrastructure Solutions
 > **Official Exam Weight: 30–35%** — Heaviest Domain
-> 📁 [← Back to Home](/az-305-study-notes/)
+
+[← Back to Home](/az-305-study-notes/){: .back-to-home }
 
 ---
 
