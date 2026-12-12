@@ -11,8 +11,9 @@ mermaid: true
 {: .no_toc }
 
 > - Architecture choices by type · Industry compliance & solution selection
-> - 📁 [← Back to Home](/az-305-study-notes/)
 > - 🔗 Source: [Azure Architecture Center (AAC)](https://learn.microsoft.com/en-us/azure/architecture/) · [Azure Compliance documentation](https://learn.microsoft.com/en-us/azure/compliance/) · [Microsoft Trust Center](https://www.microsoft.com/en-us/trust-center)
+
+[← Back to Home](/az-305-study-notes/){: .back-to-home }
 
 ---
 

@@ -9,7 +9,8 @@ mermaid: true
 
 # 02 — Design Data Storage Solutions
 > **Official Exam Weight: 20–25%**
-> 📁 [← Back to Home](/az-305-study-notes/)
+
+[← Back to Home](/az-305-study-notes/){: .back-to-home }
 
 ---
 

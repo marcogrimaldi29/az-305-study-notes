@@ -9,7 +9,8 @@ mermaid: true
 
 # 03 — Design Business Continuity Solutions
 > **Official Exam Weight: 15–20%**
-> 📁 [← Back to Home](/az-305-study-notes/)
+
+[← Back to Home](/az-305-study-notes/){: .back-to-home }
 
 ---
 

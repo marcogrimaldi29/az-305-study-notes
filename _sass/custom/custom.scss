@@ -114,10 +114,12 @@ body .support-actions a.support-star:hover { border-color: #8ab4f8; color: #e2e8
 body .support-actions a.support-linkedin       { background: #0a66c2; border-color: #0a66c2; color: #ffffff; }
 body .support-actions a.support-linkedin:hover { background: #1275d1; border-color: #1275d1; color: #ffffff; }
 
-// ── Section 9: Back to top ────────────────────────────────────────────
-// Rendered by _includes/back_to_top.html after the footer banners, as a
-// full-width button in the same style as "Star the repo on GitHub".
-body .main-content a.back-to-top {
+// ── Section 9: Back to top / Back to Home ─────────────────────────────
+// Back to top is rendered by _includes/back_to_top.html after the footer
+// banners, and Back to Home is the link under each page's title. Both are
+// full-width buttons in the same style as "Star the repo on GitHub".
+body .main-content a.back-to-top,
+body .main-content a.back-to-home {
   display:         flex;
   justify-content: center;
   align-items:     center;
@@ -134,7 +136,8 @@ body .main-content a.back-to-top {
   transition:      border-color 0.15s, transform 0.15s;
 }
 
-body .main-content a.back-to-top:hover {
+body .main-content a.back-to-top:hover,
+body .main-content a.back-to-home:hover {
   border-color:    #8ab4f8;
   color:           #e2e8f0;
   text-decoration: none;
@@ -203,12 +206,48 @@ body .main-content .page-nav-title {
 }
 
 // 2.4.7 / 1.4.11: a solid outline in the link colour, so keyboard focus on
-// the Back to top and previous / next buttons is clearly visible (7.1:1 on
-// the #27262b page).
+// the Back to top, Back to Home and previous / next buttons is clearly
+// visible (7.1:1 on the #27262b page).
 body .main-content a.back-to-top:focus-visible,
+body .main-content a.back-to-home:focus-visible,
 body .main-content a.page-nav-link:focus-visible {
   outline:        2px solid #8ab4f8;
   outline-offset: 2px;
+}
+
+// ── Section 11: Home page buttons ─────────────────────────────────────
+// Start Studying, View on GitHub and the Read buttons in index.md, in the
+// Back to top style. They keep the theme's .btn for its size, so the colours
+// are set for every state or the theme's blue comes back. The white text is
+// 4.8:1 on the accent blue main button, and #e2e8f0 is 12.6:1 on the others.
+body .main-content a.home-btn {
+  &,
+  &:hover,
+  &:focus,
+  &:active {
+    background:    #1e2433;
+    border:        1px solid #2f3a52;
+    border-radius: 0.4rem;
+    box-shadow:    none;
+    color:         #e2e8f0;
+    font-weight:   600;
+    transition:    border-color 0.15s, transform 0.15s;
+  }
+
+  &:hover {
+    border-color: #8ab4f8;
+    transform:    translateY(-1px);
+  }
+}
+
+body .main-content a.home-btn-primary {
+  &,
+  &:hover,
+  &:focus,
+  &:active {
+    background: #3c6fce;
+    color:      #ffffff;
+  }
 }
 
 // ══════════════════════════════════════════════════════════════════════
